@@ -36,7 +36,7 @@ When `project_dir` is a Semantic Links Ops campaign or Golden Image ICM tree (ma
 
 ## Check for existing dossier (glob / skip)
 
-1. **List** `{project_dir}/01-intake/1.1-docs/` and match `*Dossier.md` (canonical — hyphenated filenames going forward, e.g. `Example-Tree-Care-Dossier.md`).
+1. **List** `{project_dir}/01-intake/1.1-docs/` and match `*Dossier.md` (canonical — hyphenated filenames going forward, e.g. `Ridgeline-Tree-Care-Dossier.md`).
 2. **If not found there**, glob `*Dossier.md` at `{project_dir}` campaign root (legacy — may use spaces, e.g. `Example Tree Care Dossier.md`).
 3. **If found** and user did **not** ask to refresh:
    - **Skip** dossier generation.
@@ -49,7 +49,7 @@ When `project_dir` is a Semantic Links Ops campaign or Golden Image ICM tree (ma
 
 ## Missing dossier — stop and ask (mandatory)
 
-**Do not** auto-run `business-dossier`, SerpAPI GBP extraction, or Grok synthesis when no current dossier exists. Wrong GBP URLs are a common source of NAP/entity errors in schema.
+**Do not** auto-run `business-dossier`, Monid GBP extraction, or Grok synthesis when no current dossier exists. Wrong GBP URLs are a common source of NAP/entity errors in schema.
 
 Ask **once** with this prompt (same fields as `business-dossier`):
 
@@ -69,10 +69,10 @@ Ask **once** with this prompt (same fields as `business-dossier`):
 1. Invoke **`business-dossier`** explicitly (`business-dossier/SKILL.md`). That skill has `disable-model-invocation: true` — passive routing will not run it.
 2. Wait until `{Business-Name}-Dossier.md` exists in `01-intake/1.1-docs/` and compose stdout shows `section_validation.ok: true` (exit 0). Do not treat exit 2 / incomplete sections as done.
 3. Re-list `01-intake/1.1-docs/` — confirm single authoritative `*Dossier.md` (or note legacy root location if not yet migrated).
-4. Continue schema generation (Step 0b → 0c → Steps 1–5 in main SKILL). A newly landed dossier does **not** skip Step 0c — re-run 0c or confirm the prior qualifying answer (paste / **"extract from GBP/site"** / **"omit media and geo"**). “Proceed” / “generate schema” / “dossier is ready” do **not** skip 0c.
+4. Continue schema generation (Step 0b → 0c → Steps 1–5 in main SKILL). A newly landed dossier does **not** skip the logo/image ask. Re-ask logo/image, and set `geo` from that dossier’s **Latitude** / **Longitude** unless the user pastes a different pair afterward or says **"omit media and geo"**. “Proceed” / “generate schema” / “dossier is ready” do **not** skip the logo/image ask.
 5. **Maps CID preflight:** Before writing `hasMap` or Maps `sameAs`, `[II]` / `[V]` GBP identity must be `https://www.google.com/maps?cid={CID}`. Run `scripts/resolve-maps-cid.mjs --url "…"`. If CID cannot be resolved, **stop and ask** — do not ship `maps.app.goo.gl` or `share.google`.
 
-**Forbidden without user-supplied GBP URL:** inferring place from brand name alone, picking the first SerpAPI result, or using a competitor/old Maps link from crawl.
+**Forbidden without user-supplied GBP URL:** inferring place from brand name alone, picking the first search result, or using a competitor/old Maps link from crawl.
 
 ## Field mapping (dossier → schema)
 
@@ -113,7 +113,7 @@ Steps 1–2 (silo + page role) → Step 2c (location pages: ContentMaxima soft s
 
 **Step 0b — `sameAs` intake:** [sameas-intake.md](sameas-intake.md). Runs after dossier is current; dossier alone does **not** skip the ask for local homepage or site-wide `LocalBusiness` work.
 
-**Step 0c — logo / image / geo intake:** [media-geo-intake.md](media-geo-intake.md). Runs after Step 0b; stop until user pastes values, says **"extract from GBP/site"**, or **"omit media and geo"**. “Proceed” / “generate schema” / “dossier is ready” do **not** skip. After a dossier lands mid-thread, re-run 0c or confirm the prior qualifying answer.
+**Step 0c — logo / image / geo intake:** [media-geo-intake.md](media-geo-intake.md). Runs after Step 0b. Stop the logo/image ask until the user pastes URLs, says **"extract from GBP/site"**, or **"omit media and geo"**. “Proceed” / “generate schema” / “dossier is ready” do **not** skip that ask. `geo` uses the current dossier `[II]` **Latitude** and **Longitude** unless the user pastes a different pair after that dossier, or says omit. After a dossier lands mid-thread, refresh `geo` from it and re-ask logo/image only.
 
 **Maps CID preflight:** `hasMap` and Maps `sameAs` must be `https://www.google.com/maps?cid={CID}`. Resolve share / maps.app / place URLs with `scripts/resolve-maps-cid.mjs` (or `business-dossier/scripts/resolve-maps-cid.mjs`). Stop if unresolved.
 

@@ -33,7 +33,7 @@ Use this wording (do not paraphrase):
 | User paste | External HTTPS profiles, directories, GBP/Maps CID URL, ID page, Wikidata, etc. |
 | Dossier `[V]` | Facebook, LinkedIn, Yelp, BBB, etc. from verified dossier table — **not** the official website row. Google Maps row must be `https://www.google.com/maps?cid={CID}` |
 | Prior session inputs | Dedicated ID page URL, GBP CID URL, Wayfront/listing exports |
-| **Never auto-add** | Official website / homepage URL; URLs guessed from brand search; unverified SerpAPI picks; competitor profiles |
+| **Never auto-add** | Official website / homepage URL; URLs guessed from brand search; unverified search/SERP picks; competitor profiles |
 
 Ask the user to use **absolute `https://` URLs** only. Normalize duplicates; strip tracking query params when safe (`utm_*`, `fbclid`).
 

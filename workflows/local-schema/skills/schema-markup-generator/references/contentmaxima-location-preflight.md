@@ -19,7 +19,9 @@ Mirrors Step 0b (ask and wait) — not Step 2b (auto-invoke when files are missi
 
 ## Resolve cities
 
-From Step 2 location slugs, build `{City}, {State}` for each dedicated location page (dossier `[III]`, H1, or slug: `knoxville-tn` → `Knoxville, Tennessee`). One ContentMaxima Matrix per city.
+From Step 2 location slugs, build `{City}, {State}` for each **primary city** page (dossier `[III]`, H1, or slug: `knoxville-tn` → `Knoxville, Tennessee`). One ContentMaxima Matrix per primary city.
+
+Supporting district, neighborhood, or section pages inside that city do **not** reuse the city matrix. Each gets its own keyword and its own workbook. See [Supporting location pages](#supporting-location-pages-do-not-share-citywide-places).
 
 ## Check for an existing matrix (glob / skip ask)
 
@@ -43,9 +45,9 @@ Also accept a user-pasted absolute path to any `*_matrix.xlsx` or `*_algorithm_t
 
 ## Ask once (mandatory prompt)
 
-Use this wording (do not paraphrase). List every in-scope city:
+Use this wording (do not paraphrase). List every primary city. When supporting district or neighborhood pages are also in scope, list those places in the second sentence. Omit the second sentence when there are no supporting pages.
 
-> Location pages in scope: `{City, State}`, … I can run **contentmaxima** Matrix for each city to pull Algorithm Trigger Words with **Count ≥ 40** as high-impact geographic entities for location `WebPage.about`.
+> Location pages in scope: `{City, State}`, … Supporting district or neighborhood pages in scope: `{Place}`, … I can run **contentmaxima** Matrix once for each primary city and, separately, once for each supporting place. Algorithm Trigger Words with **Count ≥ 40** become geographic entities on that page’s `WebPage.about`. Places from the city matrix stay on the primary city page only.
 >
 > Reply **run matrix**, paste an existing `*_matrix.xlsx` (or algorithm-trigger CSV) path, or say **skip matrix**.
 
@@ -60,8 +62,8 @@ If 2c was asked earlier in this session and never answered with one of those thr
 ## If the user says **run matrix**
 
 1. **Read and follow** `contentmaxima/SKILL.md (if installed)` (Matrix workflow) for this session.
-2. Keyword is `"{City}, {State}"` — one run per dedicated location page.
-3. Windows: from the ContentMaxima skill root, `npx --yes tsx Tools/Matrix.ts "{City}, {State}" --output "{project_dir}/02-deliverables/2.4-schema/contentmaxima"`.
+2. Keyword depends on page role. Primary city page: `"{City}, {State}"`. Supporting district or neighborhood page: the district or section, not the parent city (`West Philadelphia, Pennsylvania`, `Fishtown, Philadelphia`). One run per page. Do not point a supporting slug’s extractor at the parent city’s workbook.
+3. Windows: from the ContentMaxima skill root, `npx --yes tsx Tools/Matrix.ts "{keyword}" --output "{project_dir}/02-deliverables/2.4-schema/contentmaxima"`. `{keyword}` is the primary-city or supporting-place keyword from the step above.
 4. Unix: `bun Tools/Matrix.ts` with the same keyword and `--output`.
 5. If Playwright / login is blocked, follow ContentMaxima’s degraded-path ask. Use reverse-engineered `*_algorithm_trigger_words.csv` **only after** the user accepts that path.
 6. After the file lands, run `scripts/extract-geo-triggers.mjs` (see below).
@@ -100,15 +102,37 @@ High-impact terms are **local landmarks / POIs**, not service areas.
 
 `areaServed` stays on the homepage / Service nodes. Location pages keep geography in `WebPage.about` (LocalBusiness `@id` + target `City` + Thing/Place entities).
 
+Supporting pages inside one city do not receive that city’s POI list. See [Supporting location pages](#supporting-location-pages-do-not-share-citywide-places).
+
 **Visible copy:** list the ≥40 terms in `locations-implementation.md` as on-page mentions so schema matches visible content.
 
 **JSON-LD `description`:** never write “ContentMaxima”, “Count ≥ 40”, or trigger counts into `Thing` / `Place` / `WebPage` descriptions. Counts and tool names stay in the implementation table only — see [client-facing-copy.md](client-facing-copy.md).
+
+## Supporting location pages (do not share citywide places)
+
+Use this when one city has a **primary city page** (the URL whose subject is the city) and **supporting pages** for districts, neighborhoods, or other sections inside that city.
+
+| Page | Matrix keyword | Geographic entities on `WebPage.about` |
+|------|----------------|----------------------------------------|
+| Primary city page | `{City}, {State}` | Places from that city’s Count ≥ 40 list |
+| Supporting page | The district or section (`West Philadelphia, Pennsylvania`, `Fishtown, Philadelphia`) | Only places from **that** matrix which are specific to the community and are **not** on the primary city page’s geo-trigger list |
+
+1. Do **not** copy the primary city’s `{slug}-geo-triggers.csv`, or its `WebPage.about` landmark list, onto a supporting page.
+2. Extract each supporting matrix into that slug’s own `{slug}-geo-triggers.csv`.
+3. Before those terms become `about` entities, remove any term that also appears on the primary city geo-trigger list (case-insensitive).
+4. Keep a remaining term only when it is a geographic entity (neighborhood, park, street, campus, venue, station, waterway) and URL resolution returns a **distinct** article. Drop social topics, events, organizations that are not places, and hits that resolve only to the community already named on the page.
+5. If nothing distinct remains, `about` is the business `@id`, the containing `City`, and that community. Do **not** backfill with the citywide landmark list.
+6. The supporting page may still name the containing city. That is the city the district sits in, not a shared landmark list.
+7. Another city or county in the same campaign is not a supporting page of this city. It keeps its own matrix and its own places.
+8. Homepage `areaServed` may still list districts the business serves. This rule does not remove them from `areaServed`.
+
+Record the omission in `locations-implementation.md`: which citywide terms were left on the primary city page, and which supporting page had no distinct place left.
 
 ## Hand off to Step 2b
 
 After extract (or skip):
 
-1. Pass `{slug}-geo-triggers.csv` **term** values as **extra location seeds** to **knowsabout-entity-research** (see [entity-csv-preflight.md](entity-csv-preflight.md)).
+1. Pass `{slug}-geo-triggers.csv` **term** values as **extra location seeds** to **knowsabout-entity-research** (see [entity-csv-preflight.md](entity-csv-preflight.md)). For a supporting page, pass only the terms that survived the citywide subtraction above.
 2. If `{slug}-knowsabout.csv` already exists, **merge** new geo names and resolve **only the new names** — do not regenerate the whole CSV.
 3. Do not invent Wikipedia / Wikidata / Grokipedia URLs for trigger terms. They go through `resolve-entity-urls.mjs` like every other `WebPage.about` entity.
 

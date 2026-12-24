@@ -2,7 +2,7 @@
 
 **Workflow ID:** `local-schema` (folder: `workflows/local-schema/`)  
 **Repo:** [SemanticMastery/skills](https://github.com/SemanticMastery/skills)  
-**Bundle date:** 2026-09-26 · **`schema-markup-generator`:** 9.15.1
+**Bundle date:** 2026-12-24 · **`schema-markup-generator`:** 9.15.6
 
 A **coaching bundle** for local SEO structured data: three agent skills plus the minimal Node scripts needed to run the contractor dossier pipeline.
 
@@ -10,12 +10,12 @@ A **coaching bundle** for local SEO structured data: three agent skills plus the
 
 | Component | Purpose |
 |-----------|---------|
-| `schema-markup-generator` **9.15.1** | JSON-LD for FAQ, HowTo, Article, Product, LocalBusiness — dossier, sameAs, logo/image/geo, knowsabout prefights, and location geo-trigger intake |
+| `schema-markup-generator` **9.15.6** | JSON-LD for FAQ, HowTo, Article, Product, LocalBusiness — dossier, sameAs, logo/image/geo, knowsabout prefights, and location geo-trigger intake |
 | `knowsabout-entity-research` | Entity CSV research (Wikipedia / Wikidata / Grokipedia) |
 | `business-dossier` | Glen Patel TSCR business dossier (Markdown + DOCX) |
 | `scripts/seo/` | `compose-business-dossier.mjs` and SerpAPI/Firecrawl pre-gather |
 
-See **[CHANGES.md](CHANGES.md)** for the 9.15.1 updates (areaServed allowlist, client-facing JSON-LD copy, Maps CID, and the location geo-trigger ask).
+See **[CHANGES.md](CHANGES.md)** for the 9.15.6 updates (dossier geo, supporting location pages, single-root JSON-LD, and the service-page `WebPage` + `Service` graph).
 
 ## Quick start (mastermind)
 

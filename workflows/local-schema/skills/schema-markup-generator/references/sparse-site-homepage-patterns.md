@@ -24,7 +24,7 @@ Use when a campaign has **few indexable pages** (no dedicated service or city UR
 
 > *The property about is not recognized by the schema (e.g. schema.org) for an object of type HomeAndConstructionBusiness.*
 
-**Do not** copy the service-page pattern (`WebPage.about` array) onto the homepage `LocalBusiness` node — even when consolidating entities for a sparse site.
+**Do not** put `about` on the homepage `LocalBusiness` node. Service-page `about` stays on the `WebPage` inside that page's `@graph`.
 
 | Property | Valid on homepage `LocalBusiness`? | Valid on `WebPage` (service page)? |
 |----------|-----------------------------------|-------------------------------------|
@@ -51,7 +51,7 @@ Service (#house-cleaning-service or #[slug]-service)
 | Topic / trade entities | **`knowsAbout`** | Array of `Thing` objects — `name`, `description`, `@id` (Wikidata), `sameAs` (Wikipedia + Wikidata + Grokipedia when verified) |
 | Service geography | **`areaServed`** | `City` / `AdministrativeArea` / `Place` with entity `sameAs`; **never `Neighborhood`**. Nest `containedInPlace` → `State` only (**no** `addressCountry` on nested places). See [areaserved-types.md](areaserved-types.md) |
 
-### `Service` (sibling node in `@graph`)
+### `Service` (nested on `makesOffer.itemOffered`, not a `@graph` sibling)
 
 - `"@id": "https://[domain]/#house-cleaning-service"` (fragment on marketing domain is OK when no dedicated service URL exists)
 - `"provider": { "@id": "[LocalBusiness canonical @id]" }`
@@ -80,7 +80,8 @@ Step 2b CSV preflight remains **skipped** for homepage-only runs unless the user
 | Duplicate city in `about` and `areaServed` | **`areaServed` only** for geography |
 | `knowsAbout` on `Service` or `WebPage` on sparse homepage without `WebPage` node | `knowsAbout` on `LocalBusiness` only |
 | Wikipedia + Wikidata only, no Grokipedia probe | Run resolver; add Grokipedia URL when page exists |
-| Inline `Service` inside `LocalBusiness` with no `@graph` node | Separate `Service` in `@graph` so `makesOffer.itemOffered` resolves |
+| Inline `Service` as an `@id` with no object anywhere | Nest the full `Service` on `makesOffer.itemOffered` |
+| `Service` as a sibling `@graph` node | Same nesting. [validator.schema.org](https://validator.schema.org/) shows `@graph` siblings as disconnected items |
 
 ---
 
@@ -89,62 +90,63 @@ Step 2b CSV preflight remains **skipped** for homepage-only runs unless the user
 ```json
 {
   "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "Corporation", "@id": "https://example.com/#corporation", "...": "..." },
-    {
-      "@type": "HomeAndConstructionBusiness",
-      "@id": "https://…/id.html",
-      "makesOffer": {
-        "@type": "Offer",
-        "url": "https://example.com/booking-page/",
-        "itemOffered": { "@id": "https://example.com/#house-cleaning-service" }
-      },
-      "knowsAbout": [
-        {
-          "@type": "Thing",
-          "@id": "https://www.wikidata.org/wiki/Q6735317",
-          "name": "Maid service",
-          "description": "…",
-          "sameAs": [
-            "https://en.wikipedia.org/wiki/Maid_service",
-            "https://www.wikidata.org/wiki/Q6735317",
-            "https://grokipedia.com/page/Maid_service"
-          ]
-        }
-      ],
-      "areaServed": [
-        {
-          "@type": "City",
-          "@id": "https://www.wikidata.org/wiki/Q3476571",
-          "name": "Valley Stream",
-          "sameAs": [
-            "https://en.wikipedia.org/wiki/Valley_Stream,_New_York",
-            "https://www.wikidata.org/wiki/Q3476571",
-            "https://grokipedia.com/page/Valley_Stream%2C_New_York"
-          ],
-          "containedInPlace": {
-            "@type": "AdministrativeArea",
-            "name": "Nassau County",
-            "sameAs": [
-              "https://en.wikipedia.org/wiki/Nassau_County,_New_York",
-              "https://www.wikidata.org/wiki/Q54065",
-              "https://grokipedia.com/page/Nassau_County%2C_New_York"
-            ],
-            "containedInPlace": { "@type": "State", "name": "New York" }
-          }
-        }
-      ]
-    },
-    {
-      "@type": "Service",
-      "@id": "https://example.com/#house-cleaning-service",
-      "name": "House cleaning service",
-      "serviceType": "House cleaning",
+  "@type": "WebPage",
+  "isPartOf": {
+    "@type": "WebSite",
+    "publisher": { "@type": "Corporation", "@id": "https://example.com/#corporation", "...": "..." }
+  },
+  "mainEntity": {
+    "@type": "HomeAndConstructionBusiness",
+    "@id": "https://…/id.html",
+    "makesOffer": {
+      "@type": "Offer",
       "url": "https://example.com/booking-page/",
-      "provider": { "@id": "https://…/id.html" },
-      "areaServed": { "@id": "https://www.wikidata.org/wiki/Q3476571" }
-    }
-  ]
+      "itemOffered": {
+        "@type": "Service",
+        "@id": "https://example.com/#house-cleaning-service",
+        "name": "House cleaning service",
+        "serviceType": "House cleaning",
+        "url": "https://example.com/booking-page/",
+        "provider": { "@id": "https://…/id.html" },
+        "areaServed": { "@id": "https://www.wikidata.org/wiki/Q3476571" }
+      }
+    },
+    "knowsAbout": [
+      {
+        "@type": "Thing",
+        "@id": "https://www.wikidata.org/wiki/Q6735317",
+        "name": "Maid service",
+        "description": "…",
+        "sameAs": [
+          "https://en.wikipedia.org/wiki/Maid_service",
+          "https://www.wikidata.org/wiki/Q6735317",
+          "https://grokipedia.com/page/Maid_service"
+        ]
+      }
+    ],
+    "areaServed": [
+      {
+        "@type": "City",
+        "@id": "https://www.wikidata.org/wiki/Q3476571",
+        "name": "Valley Stream",
+        "sameAs": [
+          "https://en.wikipedia.org/wiki/Valley_Stream,_New_York",
+          "https://www.wikidata.org/wiki/Q3476571",
+          "https://grokipedia.com/page/Valley_Stream%2C_New_York"
+        ],
+        "containedInPlace": {
+          "@type": "AdministrativeArea",
+          "name": "Nassau County",
+          "sameAs": [
+            "https://en.wikipedia.org/wiki/Nassau_County,_New_York",
+            "https://www.wikidata.org/wiki/Q54065",
+            "https://grokipedia.com/page/Nassau_County%2C_New_York"
+          ],
+          "containedInPlace": { "@type": "State", "name": "New York" }
+        }
+      }
+    ]
+  }
 }
 ```
 
@@ -156,7 +158,7 @@ Document sparse-site decisions in `homepage-implementation.md` (entity table, Gr
 
 | Doc | Role |
 |-----|------|
-| [silo-and-page-patterns.md](silo-and-page-patterns.md) | Default homepage = 2 nodes; sparse = 3 nodes |
+| [silo-and-page-patterns.md](silo-and-page-patterns.md) | Default homepage nests Corporation and the local business under one WebPage. Sparse sites nest Service on `makesOffer`. |
 | [validation-guide.md](validation-guide.md) | Common validator warnings |
 | [entity-csv-preflight.md](entity-csv-preflight.md) | Step 2b skip for homepage-only |
 | `knowsabout-entity-research` | Grokipedia + Wikipedia resolution |

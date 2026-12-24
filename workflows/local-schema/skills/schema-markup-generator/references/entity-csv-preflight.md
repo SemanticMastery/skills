@@ -1,6 +1,6 @@
 # Entity CSV preflight (Step 2b)
 
-Run **after** Steps 0–0b (local/contractor only), **Step 1** (silo), **Step 2** (page role), and **Step 2c** (location geo-trigger preflight, when it applied). Run **before** JSON-LD for any **service** or **location** page that uses `WebPage.about` topic entities.
+Run **after** Steps 0–0b (local/contractor only), **Step 1** (silo), **Step 2** (page role), and **Step 2c** (location geo-trigger preflight, when it applied). Run **before** service or location JSON-LD. Service pages place the rows on `WebPage.about` inside the `@graph`.
 
 Mirrors **Step 0 → `business-dossier`**: schema-markup-generator **must explicitly invoke** the companion skill when files are missing — passive routing will not run it (`disable-model-invocation: true` on **knowsabout-entity-research**).
 
@@ -8,7 +8,7 @@ Mirrors **Step 0 → `business-dossier`**: schema-markup-generator **must explic
 
 | Scenario | Step 2b |
 |----------|---------|
-| **Service page** (`WebPage` + `Service`, topic entities on `WebPage.about`) | **Required** |
+| **Service page** (`@graph` of `WebPage` + `Service`; topics on `WebPage.about`) | **Required** |
 | **Location page** (Simple Silo: `WebPage` + `ItemList`, topic entities on `WebPage.about`) | **Required** |
 | Homepage only (`Corporation` + `LocalBusiness`, no per-page `about` CSV) | **Skip** unless user requests homepage topic CSV |
 | FAQ, Article, Product, non-local content | **Skip** |
@@ -90,7 +90,7 @@ When the invoke list is non-empty:
 
 1. Re-glob canonical (and legacy) paths for each slug — confirm files exist.
 2. Spot-check: header row present; Grokipedia column not entirely `-` (unless user waived).
-3. Continue schema-markup-generator **Step 4** — write JSON-LD under `02-deliverables/2.4-schema/services/` or `locations/` per [schema-artifact-layout.md](schema-artifact-layout.md); map CSV rows to `WebPage.about` per [schema-templates.md § Service page](schema-templates.md#service-page-simple-silo-contractor-sites--validated-pattern). Copy **Relevance** into `description` only after stripping process text — see [client-facing-copy.md](client-facing-copy.md).
+3. Continue schema-markup-generator **Step 4**. Map CSV rows onto `WebPage.about` (service pages: inside the `@graph`, ahead of the `Service` node). Copy **Relevance** into `description` only after stripping process text — see [client-facing-copy.md](client-facing-copy.md).
 
 ## Slug → seed term hints
 
@@ -112,6 +112,8 @@ When `{project_dir}/02-deliverables/2.4-schema/knowsabout/{slug}-geo-triggers.cs
 
 POIs (stadium, zoo, museum, airport, park, venue) stay on location `WebPage.about`. Only a city / district / neighborhood the contractor actually serves may go in `areaServed` — see [areaserved-types.md](areaserved-types.md).
 
+**Supporting pages inside one city:** do not merge the primary city’s geo-trigger terms into a district or neighborhood slug. Pass only that slug’s own terms after the citywide subtraction in [contentmaxima-location-preflight.md](contentmaxima-location-preflight.md#supporting-location-pages-do-not-share-citywide-places). If the supporting page has no distinct place left, its `about` list is the business, the containing city, and that community.
+
 ## Resolver invocation (Step 2b handoff)
 
 When invoking **knowsabout-entity-research**:
@@ -125,7 +127,7 @@ When invoking **knowsabout-entity-research**:
 
 | Skill | Relationship |
 |-------|----------------|
-| **`knowsabout-entity-research`** | Upstream for service/location `WebPage.about` — produces `knowsabout/{slug}-knowsabout.csv`; location runs may receive extra seeds from `{slug}-geo-triggers.csv` |
+| **`knowsabout-entity-research`** | Upstream for service and location `WebPage.about`. Location runs may receive extra seeds from `{slug}-geo-triggers.csv` |
 | **`contentmaxima`** | Optional Step 2c upstream — Matrix / extractor writes `{slug}-geo-triggers.csv` |
 | **`business-dossier`** | Independent Step 0 gate (NAP/entity); run before 2b on local sites |
 | **`schema-markup-generator`** | Orchestrator — Step 2c then Step 2b |

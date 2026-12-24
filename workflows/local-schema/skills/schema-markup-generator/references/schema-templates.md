@@ -190,43 +190,13 @@ Use a specific subtype when possible, such as `Restaurant`, `Store`, `LegalServi
 
 ## Service page (Simple Silo contractor sites) — validated pattern
 
-**Reference implementation:** Example Tree Care `service-tree-removal.jsonld` (validator-clean).
+**Reference:** `https://example.com/tree-trimming`.
 
-**Simple Silo only** — top-level URL (`/tree-removal`). `@graph` with `WebPage` + `Service`. **Omit `BreadcrumbList`.** See [silo-and-page-patterns.md](silo-and-page-patterns.md).
+One `@graph`. The `WebPage` and the `Service` are linked by `[page]#service`. Do not add `@type: CreativeWork`. Do not replace this with a lone `Service`.
 
-**Deploy homepage** `Corporation` + `LocalBusiness` schema site-wide so `provider` → **same** `LocalBusiness` `@id` as homepage resolves ([dedicated-id-uri.md](dedicated-id-uri.md)).
+**Deploy homepage** `Corporation` + `LocalBusiness` schema site-wide so `provider` resolves ([dedicated-id-uri.md](dedicated-id-uri.md)).
 
-### Topic entities (`knowsAbout` vs `about`)
-
-| Property | Valid on | Use for |
-|----------|----------|---------|
-| `knowsAbout` | `Person`, `Organization` only | Homepage `#corporation` / `#localbusiness` if site-wide expertise is needed |
-| `about` | `WebPage` / `CreativeWork` | **Service page topic entities** (adjacent concepts, processes, tools) |
-
-**DO NOT** put `knowsAbout` on `Service` or `WebPage` — [validator.schema.org](https://validator.schema.org/) warns.
-
-On **WebPage**, use **`about` as an array**: first item = service `@id`; remaining items = `Thing` objects from a CSV or brief (name, description, `sameAs` URL array per entity).
-
-**Per-entity `Thing` pattern** (from `tree-removal-knowsabout.csv` or equivalent):
-
-```json
-{
-  "@type": "Thing",
-  "@id": "[Wikidata URL, or Wikipedia if no Wikidata]",
-  "name": "[Entity name]",
-  "description": "[Relevance to this service]",
-  "sameAs": [
-    "[Wikipedia URL if present]",
-    "[Wikidata URL if present]",
-    "[Grokipedia URL if present]"
-  ]
-}
-```
-
-- Include only valid `http(s)` URLs in `sameAs` (skip `-`, placeholders, non-URLs).
-- Prefer `@id` = Wikidata URI when available.
-
-### Full `@graph` template
+### Full template
 
 ```json
 {
@@ -236,8 +206,7 @@ On **WebPage**, use **`about` as an array**: first item = service `@id`; remaini
       "@type": "WebPage",
       "@id": "[Canonical URL]#webpage",
       "url": "[Canonical URL]",
-      "significantLink": "[Canonical URL]",
-      "name": "[Page title from <title>]",
+      "name": "[Page title]",
       "description": "[Meta description]",
       "isPartOf": {
         "@type": "WebSite",
@@ -245,28 +214,25 @@ On **WebPage**, use **`about` as an array**: first item = service `@id`; remaini
         "name": "[Business Name]",
         "url": "[Site URL]"
       },
-      "primaryImageOfPage": {
-        "@type": "ImageObject",
-        "url": "[Hero image absolute URL]"
-      },
+      "primaryImageOfPage": { "@type": "ImageObject", "url": "[Hero image absolute URL]" },
       "mainEntity": { "@id": "[Canonical URL]#service" },
       "about": [
         { "@id": "[Canonical URL]#service" },
         {
           "@type": "Thing",
-          "@id": "[Wikidata or Wikipedia URI]",
           "name": "[Entity]",
           "description": "[Relevance]",
-          "sameAs": ["[Wikipedia]", "[Wikidata]", "[Grokipedia]"]
+          "sameAs": ["[Wikipedia]", "[Wikidata]", "[Grokipedia]"],
+          "@id": "[Wikidata URL]"
         }
       ]
     },
     {
       "@type": "Service",
       "@id": "[Canonical URL]#service",
-      "name": "[Service name — usually H1]",
-      "serviceType": "[Short label, e.g. Tree Removal]",
-      "description": "[Visible hero + supporting copy, aligned with page]",
+      "name": "[Service name]",
+      "serviceType": "[Short label]",
+      "description": "[Visible service copy]",
       "url": "[Canonical URL]",
       "image": "[Hero image absolute URL]",
       "provider": { "@id": "[LocalBusiness canonical @id]" },
@@ -282,82 +248,77 @@ On **WebPage**, use **`about` as an array**: first item = service `@id`; remaini
 }
 ```
 
-**Service node — omit unless visible on page:** `offers`, `price`, `aggregateRating`, `knowsAbout`, topic `Thing` list (topics live on `WebPage.about` only).
+Include only real `https` URLs in `sameAs`. Omit a `Thing` `@id` when there is no Wikidata or Wikipedia URL. Do not use `@type: CreativeWork`.
 
 ## Homepage location landing (single GBP)
 
-`Corporation` + `LocalBusiness` subtype in `@graph`. See [silo-and-page-patterns.md](silo-and-page-patterns.md).
+One `WebPage` root. Nest `Corporation` on `isPartOf.publisher` and the `LocalBusiness` subtype on `mainEntity`. Do not use `@graph` siblings. See [single-root-jsonld.md](single-root-jsonld.md) and [silo-and-page-patterns.md](silo-and-page-patterns.md).
 
-**Sparse site (few pages):** add a third `@graph` node — `Service` — and link via `LocalBusiness.makesOffer`. **Do not** use `about` on `LocalBusiness` (validator rejects). See [sparse-site-homepage-patterns.md](sparse-site-homepage-patterns.md).
+**Sparse site (few pages):** nest `Service` on `LocalBusiness.makesOffer.itemOffered`. **Do not** use `about` on `LocalBusiness` (validator rejects) and **do not** add the service as an `@graph` sibling. See [sparse-site-homepage-patterns.md](sparse-site-homepage-patterns.md).
 
 ## Location page (Simple Silo, single GBP) — validated pattern
 
-**Reference implementation:** Example Tree Care `location-leander-tx.jsonld`.
+**Reference implementation:** Ridgeline Tree Care `location-fairview-co.jsonld`.
 
-**Single GBP only** — top-level URL (`/leander-tx`). `@graph` with **`WebPage` + `ItemList`** (no duplicated `LocalBusiness`). **Omit `BreadcrumbList`.** Link service catalog via `WebPage.mentions` → `#service-catalog` (not `hasPart` — validator rejects `ItemList` as `hasPart` target).
+**Single GBP only** — top-level URL (`/fairview-co`). One `WebPage` root. Nest `ItemList` on `mentions`. **Omit `BreadcrumbList`.** **Do not use `hasPart`** for `ItemList`. Do not use `@graph` siblings.
 
 ### Topic entities
 
-Same rules as service pages: **`WebPage.about` array** (not `knowsAbout`). First items: **same** `LocalBusiness` `@id` as homepage + target `City`; remaining items = `Thing` objects from per-location CSV. See [dedicated-id-uri.md](dedicated-id-uri.md).
+Location pages use a `WebPage` root. First `about` items: **same** `LocalBusiness` `@id` as homepage + target `City`; remaining items = `Thing` objects from the location CSV. Service pages use the `@graph` template above instead. See [dedicated-id-uri.md](dedicated-id-uri.md).
 
-### Full `@graph` template
+### Full template
 
 ```json
 {
   "@context": "https://schema.org",
-  "@graph": [
+  "@type": "WebPage",
+  "@id": "[Canonical URL]#webpage",
+  "url": "[Canonical URL]",
+  "significantLink": "[Canonical URL]",
+  "name": "[Page title from <title>]",
+  "description": "[Meta description]",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "[Site URL]#website",
+    "name": "[Business Name]",
+    "url": "[Site URL]"
+  },
+  "primaryImageOfPage": {
+    "@type": "ImageObject",
+    "url": "[Hero image absolute URL]"
+  },
+  "mainEntity": { "@id": "[LocalBusiness canonical @id]" },
+  "mentions": {
+    "@type": "ItemList",
+    "@id": "[Canonical URL]#service-catalog",
+    "name": "Tree Services in [City], [State abbr]",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": { "@id": "[Site URL]/[service-slug]#service" }
+      }
+    ]
+  },
+  "about": [
+    { "@id": "[LocalBusiness canonical @id]" },
     {
-      "@type": "WebPage",
-      "@id": "[Canonical URL]#webpage",
-      "url": "[Canonical URL]",
-      "significantLink": "[Canonical URL]",
-      "name": "[Page title from <title>]",
-      "description": "[Meta description]",
-      "isPartOf": {
-        "@type": "WebSite",
-        "@id": "[Site URL]#website",
-        "name": "[Business Name]",
-        "url": "[Site URL]"
-      },
-      "primaryImageOfPage": {
-        "@type": "ImageObject",
-        "url": "[Hero image absolute URL]"
-      },
-      "mainEntity": { "@id": "[LocalBusiness canonical @id]" },
-      "mentions": { "@id": "[Canonical URL]#service-catalog" },
-      "about": [
-        { "@id": "[LocalBusiness canonical @id]" },
-        {
-          "@type": "City",
-          "name": "[City]",
-          "containedInPlace": { "@type": "State", "name": "[State]" }
-        },
-        {
-          "@type": "Thing",
-          "@id": "[Wikidata or Wikipedia URI]",
-          "name": "[Entity]",
-          "description": "[Public one-sentence why this entity belongs on the page — no tool names, Count, or resolver notes]",
-          "sameAs": ["[Wikipedia]", "[Wikidata]", "[Grokipedia]"]
-        }
-      ]
+      "@type": "City",
+      "name": "[City]",
+      "containedInPlace": { "@type": "State", "name": "[State]" }
     },
     {
-      "@type": "ItemList",
-      "@id": "[Canonical URL]#service-catalog",
-      "name": "Tree Services in [City], [State abbr]",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "item": { "@id": "[Site URL]/[service-slug]#service" }
-        }
-      ]
+      "@type": "Thing",
+      "@id": "[Wikidata or Wikipedia URI]",
+      "name": "[Entity]",
+      "description": "[Public one-sentence why this entity belongs on the page — no tool names, Count, or resolver notes]",
+      "sameAs": ["[Wikipedia]", "[Wikidata]", "[Grokipedia]"]
     }
   ]
 }
 ```
 
-**WebPage node — omit unless visible on page:** duplicated `LocalBusiness` fields, `aggregateRating`, `knowsAbout`, pricing. **Do not use `hasPart` for `ItemList`** — use `mentions` + sibling `ItemList` node in `@graph`.
+**WebPage node — omit unless visible on page:** duplicated `LocalBusiness` fields, `aggregateRating`, `knowsAbout`, pricing. **Do not use `hasPart` for `ItemList`** — nest the list on `mentions`.
 
 ## BreadcrumbList
 

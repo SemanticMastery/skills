@@ -10,12 +10,12 @@ Every deliverable under `02-deliverables/2.4-schema/` — `homepage.jsonld`, `ab
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    
-  ]
+  "@type": "WebPage"
 }
 </script>
 ```
+
+The JSON body is **one root object**. Do not wrap the nodes in `@graph`. [validator.schema.org](https://validator.schema.org/) treats each `@graph` member as a separate disconnected item. Nest related nodes under the page. See [single-root-jsonld.md](single-root-jsonld.md).
 
 | Rule | Requirement |
 |------|-------------|

@@ -1,6 +1,6 @@
 # WebPage — `significantLink` (mandatory on contractor pages)
 
-Apply on **every** `WebPage` node where JSON-LD is the primary page schema (service pages, location pages, and any other deliverable whose `@graph` includes `WebPage`).
+Apply on location pages and other deliverables whose primary node is a `WebPage` outside the service-page graph. The service-page `@graph` (Example `tree-trimming`) includes a `WebPage` and does **not** add `significantLink`.
 
 ## Rule
 
@@ -22,7 +22,7 @@ Apply on **every** `WebPage` node where JSON-LD is the primary page schema (serv
 
 | Page type | `WebPage` in `@graph`? | Add `significantLink`? |
 |-----------|------------------------|-------------------------|
-| Service (Simple Silo) | Yes | **Yes** |
+| Service (Simple Silo) | Yes, inside `@graph` with the `Service` | No. Follow the Example example. Do not add `@type: CreativeWork` |
 | Location / city (Simple Silo, single GBP) | Yes | **Yes** |
 | Homepage (`Corporation` + `LocalBusiness` only) | No `WebPage` node | N/A |
 | FAQ / Article / other | When output includes `WebPage` | **Yes** |

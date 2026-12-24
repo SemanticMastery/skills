@@ -3,7 +3,7 @@
 **Semantic Mastery Mastermind** — Bradley Benner  
 **License:** Apache-2.0. See `../../LICENSE` in this bundle.
 
-**Package:** `schema-markup-generator-v9.15.1.zip` (same version as `SKILL.md` frontmatter `version` / `metadata.version`).
+**Package:** `schema-markup-generator-v9.15.6.zip` (same version as `SKILL.md` frontmatter `version` / `metadata.version`).
 
 ## What this skill does
 
@@ -19,7 +19,7 @@ Generates Schema.org JSON-LD for local / contractor sites (and FAQ, HowTo, Artic
 
 ## API keys (bring your own)
 
-CID resolve follows Maps redirects (no key). Dossier compose / GBP enrichment lives in the **business-dossier** skill (`GROK_API_KEY`, optional `SERPAPI_API_KEY`).
+CID resolve follows Maps redirects (no key). Dossier compose / GBP enrichment lives in the **business-dossier** skill (`GROK_API_KEY`, recommended `MONID_API_KEY`).
 
 ## Install (universal Agent Skills layout)
 
@@ -34,7 +34,7 @@ Copy that folder into **one** of these locations (create the parent if needed):
 | Codex / OpenAI agents | `.agents/skills/` or tool-specific skills path |
 | OpenCode / other Agent Skills hosts | Project or user `skills/` folder that loads `SKILL.md` |
 
-**Zip filename:** `schema-markup-generator-v9.15.1.zip`
+**Zip filename:** `schema-markup-generator-v9.15.6.zip`
 
 **Zip layout:**
 
@@ -49,7 +49,7 @@ schema-markup-generator/
   …
 ```
 
-Keep the zip filename version (`schema-markup-generator-v9.15.1.zip`) so you can tell which release students installed.
+Keep the zip filename version (`schema-markup-generator-v9.15.6.zip`) so you can tell which release students installed.
 
 Optional: if you use the open skills CLI: `npx skills add <path-or-repo>` when supported by your host.
 

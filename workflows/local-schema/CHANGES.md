@@ -4,6 +4,19 @@
 
 ## Bundle release notes
 
+### 2026-12-24 — `schema-markup-generator` **9.15.6**
+
+Synced from `schema-markup-generator-v9.15.6.zip`:
+
+- **Step 0c** takes `geo` from the current dossier Latitude / Longitude. The remaining ask is logo and primary image.
+- **Location pages** use one ContentMaxima matrix per primary city. Supporting district or neighborhood pages get their own keyword and workbook, and they keep only places specific to that community.
+- **JSON-LD shape** uses one root object. Do not wrap related nodes as `@graph` siblings. See `references/single-root-jsonld.md`.
+- **Service pages** use one `@graph` with a `WebPage` and a `Service` linked by `@id`. Do not add `@type: CreativeWork`. Do not add `significantLink` on that service `WebPage`.
+- **Sparse homepages** nest `Service` on `makesOffer.itemOffered`.
+- `disable-model-invocation: true` is set on the skill.
+
+Zip: `dist/local-schema-20261224.zip`
+
 ### 2026-09-26 — `schema-markup-generator` **9.15.1**
 
 Synced from `schema-markup-generator-v9.15.1.zip`:

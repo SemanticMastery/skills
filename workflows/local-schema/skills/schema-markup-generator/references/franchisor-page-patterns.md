@@ -71,7 +71,7 @@ Both use **`WebPage`** + **`Service`** (Simple Silo — no `BreadcrumbList`). St
 | Node | `@type` | Notes |
 |------|---------|-------|
 | Page | `AboutPage` | `significantLink`, `isPartOf` → `#website` |
-| People | `Person` | `worksFor` → `#corporation` with **`@type` + `@id` + `name`** (validator) |
+| People | `Person` | Nested inside `about`. `worksFor` → `#corporation` with **`@type` + `@id` + `name`** (validator). Not a sibling `@graph` node. |
 | References | typed | `mainEntity` / `about` → `#corporation`, `#localbusiness` with `@type` |
 
 Artifact naming: **`aboutpage.jsonld`** + **`aboutpage-implementation.md`** at schema root (fixed filenames — not `about-{slug}.*`). Legacy read: `about-*.jsonld`, `about-*-implementation.md`.
@@ -85,7 +85,7 @@ Artifact naming: **`aboutpage.jsonld`** + **`aboutpage-implementation.md`** at s
 | Node | `@type` | Notes |
 |------|---------|-------|
 | Page | `ContactPage` | `mainEntity` → typed `LocalBusiness` `#localbusiness` |
-| Contact | `ContactPoint` | **Only fields visible on the page** (often phone + hours only) |
+| Contact | `ContactPoint` | Nested on `mainEntity.contactPoint`. **Only fields visible on the page** (often phone + hours only). Not a sibling `@graph` node. |
 | Full NAP | homepage | Street address / email stay on `#localbusiness` if not on contact page |
 
 Artifact naming: **`contactpage.jsonld`** + **`contactpage-implementation.md`** at schema root (fixed filenames — not `contact-{slug}.*`). Legacy read: `contact-*.jsonld`, `contact-*-implementation.md`.

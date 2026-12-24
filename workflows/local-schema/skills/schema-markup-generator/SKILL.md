@@ -1,7 +1,8 @@
 ---
 name: schema-markup-generator
-description: 'Use when the user asks to "generate schema"; creates JSON-LD for FAQ, HowTo, Article, Product, and LocalBusiness rich-result candidates. Schema标记/结构化数据'
-version: "9.15.1"
+disable-model-invocation: true
+description: 'Use when the user asks to "generate schema"; creates JSON-LD for FAQ, HowTo, Article, Product, and LocalBusiness rich-result candidates. Schema标记/结构化数据 (v9.15.6)'
+version: "9.15.6"
 license: Apache-2.0
 compatibility: "Claude Code, skills.sh, ClawHub, Vercel Labs, Cursor, Windsurf, Codex CLI, Amp, Gemini CLI, Kimi Code, Qwen Code, CodeBuddy"
 homepage: "https://github.com/aaron-he-zhu/seo-geo-claude-skills"
@@ -10,7 +11,7 @@ argument-hint: "<page URL or content type>"
 allowed-tools: WebFetch
 metadata:
   author: aaron-he-zhu
-  version: "9.15.1"
+  version: "9.15.6"
   geo-relevance: "medium"
   tags:
     - seo
@@ -53,7 +54,7 @@ metadata:
 
 Creates Schema.org JSON-LD so search engines can understand page entities and eligible rich-result features.
 
-**Package:** `schema-markup-generator-v9.15.1.zip` (same version as frontmatter `version` / `metadata.version`).
+**Package:** `schema-markup-generator-v9.15.6.zip` (same version as frontmatter `version` / `metadata.version`).
 
 ## What This Skill Does
 
@@ -94,13 +95,13 @@ When a user requests schema markup:
 
 0. **Business dossier preflight** (local / contractor sites — mandatory) — See **[references/dossier-preflight.md](references/dossier-preflight.md)**. On Semantic Links Ops / Golden Image ICM campaigns: **always list `{project_dir}/01-intake/1.1-docs/` by absolute path first** (hard gate — never conclude “no dossier” from a campaign-root recursive glob alone; SharePoint / Files On-Demand false negatives). Match `*Dossier.md` there; also note related intake files in that folder (`*EntityMap*`, `Product-Documentation.md`) when present. Only if `1.1-docs/` listing has no dossier, fall back to campaign-root `*Dossier.md` (legacy). If found and user did not ask to refresh, **skip** dossier generation and load NAP, owner, services, and socials from `[II]`–[VII]` via context-mode (not raw file dumps). If **no** current dossier after the `1.1-docs/` listing (or user requested refresh): **stop** and ask once for Company Name, Address, Phone, Website, and **Google Maps / GBP URL** (share, maps.app, or CID) — do **not** auto-run `business-dossier` or guess GBP from brand/crawl. After Bradley confirms NAPW + GBP URL, invoke **`business-dossier`** explicitly (`business-dossier/SKILL.md`); wait for `{Business-Name}-Dossier.md` in `01-intake/1.1-docs/` with `section_validation.ok: true` before continuing. Do not generate `LocalBusiness` / `Corporation` homepage graphs without a verified dossier.
 0b. **`sameAs` intake** (local / contractor — mandatory gate) — See **[references/sameas-intake.md](references/sameas-intake.md)**. After Step 0, **before** generating any `LocalBusiness` / `Corporation` JSON-LD, ask whether the user has a URL list for **`sameAs`**. Use the mandatory prompt in that reference (verbatim). **Stop** until they paste URLs, say **"use dossier only"**, or already supplied an equivalent answer in the initiating message / this session. A current dossier alone does **not** skip this ask. Merge user URLs → dossier `[V]` → session-mandated links (e.g. ID page, GBP CID URL); never invent directory URLs. Maps identity must be `https://www.google.com/maps?cid={CID}`. Apply the merged array on both `Corporation` and `LocalBusiness` unless the user requests otherwise. **Skip** Step 0b for non-local-only schema (FAQ, Article, etc.).
-0c. **Logo / image / geo intake** (local / contractor — mandatory gate) — See **[references/media-geo-intake.md](references/media-geo-intake.md)**. After Step 0b, **before** generating any `LocalBusiness` / `Corporation` JSON-LD, ask whether the user wants to provide **logo URL**, **primary photo/image URL**, and/or **geo coordinates**. Use the mandatory prompt in that reference (verbatim). **Stop** until they paste values, say **"extract from GBP/site"**, or say **"omit media and geo"**. **"Proceed"**, **"generate schema"**, and **"dossier is ready"** do **not** skip Step 0c. If 0c was asked earlier in this session and never answered with one of those three, **ask again and stop**. After a dossier lands mid-thread, re-run 0c (or confirm the prior qualifying answer) — do not infer omit. Never invent lat/long or media URLs; never silently scrape them in unless the user chose extract. Place `logo` on `Corporation`, `image` + `geo` on the LocalBusiness subtype. **Skip** Step 0c only for non-local-only schema (FAQ, Article, etc.). When 0b and 0c are both outstanding, both prompts may appear in one turn — still stop until each is answered.
+0c. **Logo / image / geo intake** (local / contractor — mandatory gate) — See **[references/media-geo-intake.md](references/media-geo-intake.md)**. After Step 0b, **before** generating any `LocalBusiness` / `Corporation` JSON-LD, ask whether the user wants to provide a **logo URL** and/or **primary photo/image URL**. Use the mandatory prompt in that reference (verbatim). **Stop** until they paste those URLs, say **"extract from GBP/site"**, or say **"omit media and geo"**. **"Proceed"**, **"generate schema"**, and **"dossier is ready"** do **not** skip the logo/image ask. **Geo does not wait on that ask.** Use dossier `[II]` **Latitude** and **Longitude** unless the user pastes a different pair after the current dossier, or says **"omit media and geo"**. Do not ask them to paste coordinates the dossier already has. After a dossier lands mid-thread, replace `geo` from that dossier and re-ask logo/image only. Never invent lat/long or media URLs. Never take logo or image from the dossier. Place `logo` on `Corporation`, `image` + `geo` on the LocalBusiness subtype. **Skip** Step 0c only for non-local-only schema (FAQ, Article, etc.). When 0b and 0c are both outstanding, both prompts may appear in one turn — still stop until each is answered.
 1. **Identify silo architecture** — Simple vs Complex (see [references/silo-and-page-patterns.md](references/silo-and-page-patterns.md)). Simple Silo = all pages top-level (`/tree-removal`); **omit `BreadcrumbList`**. Complex Silo = nested paths (`/services/tree-removal`); add `BreadcrumbList` only when URL depth and visible breadcrumbs match.
-2. **Identify page role** — homepage (location landing?), service page, city/location page, etc. Map to the page-type matrix in the silo reference (Corporation + LocalBusiness on single-GBP homepage; WebPage + Service on Simple Silo service pages).
-2c. **ContentMaxima geo-trigger preflight** (location pages — soft stop) — See **[references/contentmaxima-location-preflight.md](references/contentmaxima-location-preflight.md)**. After Step 2, **before** Step 2b, if any dedicated location / city page is in scope: glob `{project_dir}/02-deliverables/2.4-schema/contentmaxima/` and `knowsabout/{slug}-geo-triggers.csv`. If a matrix (or extracted CSV) already exists for that city, extract and continue. If missing, **stop** and use the verbatim prompt in that reference. Qualifying answers only: **run matrix**, a pasted `*_matrix.xlsx` / algorithm-trigger CSV path, or **skip matrix**. “Proceed” / “generate schema” do **not** skip. If **run matrix**, read and follow **`contentmaxima`** (`contentmaxima/SKILL.md (if installed)`) — keyword `"{City}, {State}"`, one run per location page, output under `02-deliverables/2.4-schema/contentmaxima/`. Then run `scripts/extract-geo-triggers.mjs` (Count ≥ 40) and pass those terms as extra location seeds to Step 2b. High-impact POIs go on location **`WebPage.about`**, not `areaServed` (stadiums, zoos, airports, museums). **Skip** 2c for homepage-only, service-only, FAQ, Article, and other non-location runs.
+2. **Identify page role** — homepage (location landing?), service page, city/location page, etc. Map to the page-type matrix in the silo reference (Corporation + LocalBusiness on single-GBP homepage; service pages use one `@graph` with a `WebPage` and a `Service`, linked by `@id`, as on Example `tree-trimming`).
+2c. **ContentMaxima geo-trigger preflight** (location pages — soft stop) — See **[references/contentmaxima-location-preflight.md](references/contentmaxima-location-preflight.md)**. After Step 2, **before** Step 2b, if any dedicated location / city page is in scope: glob `{project_dir}/02-deliverables/2.4-schema/contentmaxima/` and `knowsabout/{slug}-geo-triggers.csv`. If a matrix (or extracted CSV) already exists for that city, extract and continue. If missing, **stop** and use the verbatim prompt in that reference. Qualifying answers only: **run matrix**, a pasted `*_matrix.xlsx` / algorithm-trigger CSV path, or **skip matrix**. “Proceed” / “generate schema” do **not** skip. If **run matrix**, read and follow **`contentmaxima`** (`contentmaxima/SKILL.md (if installed)`) — primary-city keyword `"{City}, {State}"`, and a separate keyword for each supporting district or neighborhood page, output under `02-deliverables/2.4-schema/contentmaxima/`. Then run `scripts/extract-geo-triggers.mjs` (Count ≥ 40) and pass those terms as extra location seeds to Step 2b. **Do not copy a city’s geographic entities onto supporting district pages.** Citywide places stay on the primary city page; each supporting page keeps only places specific to that community ([supporting-location rule](references/contentmaxima-location-preflight.md#supporting-location-pages-do-not-share-citywide-places)). High-impact POIs go on location **`WebPage.about`**, not `areaServed` (stadiums, zoos, airports, museums). **Skip** 2c for homepage-only, service-only, FAQ, Article, and other non-location runs.
 2b. **Entity CSV preflight** (service & location pages — mandatory) — See **[references/entity-csv-preflight.md](references/entity-csv-preflight.md)** and **[references/schema-artifact-layout.md](references/schema-artifact-layout.md)**. For each in-scope slug, glob `{project_dir}/02-deliverables/2.4-schema/knowsabout/{slug}-knowsabout.csv` (legacy: `resources/schema/` paths — read-only). If **any** required file is missing (or Grokipedia column is entirely `-` without user waiver), **stop** and invoke **`knowsabout-entity-research`** explicitly (`knowsabout-entity-research/SKILL.md (if installed)`); wait until CSVs exist on disk before Step 4. For location slugs, merge `{slug}-geo-triggers.csv` terms as extra seeds (resolve new names only when the knowsabout CSV already exists). **Skip** 2b for homepage-only, FAQ, Article, and other non-topic-entity pages. Create `SCHEMA-LAYOUT.md` from template in `02-deliverables/2.4-schema/` on first client run if missing.
 3. **Identify Content Type and Rich Result Opportunity** — map the page to the best schema type(s) per CORE-EEAT `O05`; check FAQ, HowTo, Product, Review, Article, Video, and related eligibility.
-4. **Generate Schema Markup** — output JSON-LD with required properties, optional enhancements, rich-result preview, and visible-content alignment notes. For service/location pages, **read** completed `*-knowsabout.csv` files — do not invent `WebPage.about` entities inline. Map Relevance → `description` as **public copy only** ([client-facing-copy.md](references/client-facing-copy.md)). **Write every `*.jsonld` deliverable** wrapped in `<script type="application/ld+json">` … `</script>` for CMS copy-paste (mandatory — see [jsonld-script-wrapper.md](references/jsonld-script-wrapper.md)); omit wrapper only if user requests raw JSON.
+4. **Generate Schema Markup** — output JSON-LD with required properties, optional enhancements, rich-result preview, and visible-content alignment notes. For service/location pages, **read** completed `*-knowsabout.csv` files — do not invent `WebPage.about` entities inline. Map Relevance → `description` as **public copy only** ([client-facing-copy.md](references/client-facing-copy.md)). **Write every `*.jsonld` deliverable** wrapped in `<script type="application/ld+json">` … `</script>` for CMS copy-paste (mandatory — see [jsonld-script-wrapper.md](references/jsonld-script-wrapper.md)); omit wrapper only if user requests raw JSON. **Service pages are the exception:** one `@graph` containing a `WebPage` and a `Service` linked by `@id` (Example `tree-trimming`). Do not set `@type` to `CreativeWork`. Do not collapse that graph to a lone `Service`. Other pages stay one root object with no `@graph` siblings. See [single-root-jsonld.md](references/single-root-jsonld.md).
 5. **Provide Implementation and Validation** — write paired `*-implementation.md` handoffs (About → `aboutpage-implementation.md`, Contact → `contactpage-implementation.md`; see [schema-artifact-layout.md](references/schema-artifact-layout.md)), show placement options, validation steps (Schema.org Validator, Rich Results Test), monitoring, and final checklist.
 
 ### LocalBusiness — mandatory rules (always apply)
@@ -173,9 +174,10 @@ Before handoff: confirm every `areaServed` `@type` is in the allowlist and no `a
 
 **Logo / image / geo (intake + placement)**
 
-- Complete **Step 0c** before adding `logo`, `image`, or `geo` on homepage entity nodes — see [media-geo-intake.md](references/media-geo-intake.md).
-- Qualifying answers only: paste values, **"extract from GBP/site"**, or **"omit media and geo"**. “Proceed” / “generate schema” / “dossier is ready” do **not** skip 0c. If 0c was asked and unanswered, ask again and stop. After a dossier lands mid-thread, re-run 0c or confirm the prior qualifying answer.
-- `logo` → `Corporation`; `image` + `geo` → LocalBusiness subtype; omit any field the user did not provide or explicitly waived.
+- Complete **Step 0c** before adding `logo` or `image` on homepage entity nodes — see [media-geo-intake.md](references/media-geo-intake.md).
+- Logo/image qualifying answers: paste URLs, **"extract from GBP/site"**, or **"omit media and geo"**. “Proceed” / “generate schema” / “dossier is ready” do **not** skip that ask. If it was asked and unanswered, ask again and stop.
+- `geo` comes from the current dossier `[II]` **Latitude** and **Longitude**. A pasted pair after that dossier replaces it. **"omit media and geo"** leaves `geo` out. Do not re-ask for coordinates the dossier already has.
+- `logo` → `Corporation`; `image` + `geo` → LocalBusiness subtype. Omit `logo` or `image` the user did not provide and did not ask to extract. Omit `geo` only when the dossier has no coordinates and the user did not paste any, or when they said omit.
 - Never ship placeholder `[latitude]` / `[Logo URL]` strings in client `*.jsonld` — omit the property instead.
 
 **`hasMap` + Maps `sameAs` (CID URL — always)**
@@ -193,16 +195,16 @@ See **[references/silo-and-page-patterns.md](references/silo-and-page-patterns.m
 | **Simple** | `domain.com/[slug]` only (top-level pages) | **Omit** |
 | **Complex** | `domain.com/parent/child/...` | Add when depth ≥ 2 and breadcrumbs are visible |
 
-| Page | Typical `@graph` |
-|------|------------------|
-| Homepage (single GBP = location landing) | `Corporation` `#corporation` + `LocalBusiness` subtype (`@id` = dedicated ID URI **or** `#localbusiness`) |
-| Homepage (**sparse site** — few pages, no service/location URLs) | `Corporation` + `LocalBusiness` + **`Service`** in `@graph`; **`makesOffer`** + **`knowsAbout`** + **`areaServed`** on local business — **never `about` on `LocalBusiness`** — see [sparse-site-homepage-patterns.md](references/sparse-site-homepage-patterns.md) |
-| Homepage (**franchisor** HQ — not field contractor) | `Corporation` + plain `LocalBusiness`; optional `knowsAbout` on `#localbusiness` — see [franchisor-page-patterns.md](references/franchisor-page-patterns.md) |
-| Service page (Simple Silo) | `WebPage` `#webpage` + `Service` `#service`; `provider` → **same** `LocalBusiness` `@id` as homepage; topic entities on **`WebPage.about`** array (not `knowsAbout`) |
-| Franchise opportunity page (franchisor) | `WebPage` + `Service`; **`provider` → `#corporation`**; franchising-topic `WebPage.about` CSV |
-| About page | `AboutPage` + `Person` nodes; `worksFor` → typed `#corporation` → **`aboutpage.jsonld`** + **`aboutpage-implementation.md`** |
-| Contact page | `ContactPage` + `ContactPoint`; visible fields only; `mainEntity` → `#localbusiness` → **`contactpage.jsonld`** + **`contactpage-implementation.md`** |
-| Location page (single GBP, Simple Silo) | `WebPage` + `ItemList`; `mainEntity` / `about[0]` → **same** `LocalBusiness` `@id` as homepage (no duplicated `LocalBusiness` node) |
+| Page | Single root |
+|------|-------------|
+| Homepage (single GBP = location landing) | `WebPage`. Nest `Corporation` on `isPartOf.publisher` and the `LocalBusiness` subtype on `mainEntity` (`@id` = dedicated ID URI **or** `#localbusiness`) |
+| Homepage (**sparse site** — few pages, no service/location URLs) | Same homepage root. Nest `Service` on `makesOffer.itemOffered`. **`knowsAbout`** + **`areaServed`** on the local business — **never `about` on `LocalBusiness`** — see [sparse-site-homepage-patterns.md](references/sparse-site-homepage-patterns.md) |
+| Homepage (**franchisor** HQ — not field contractor) | `WebPage` or `LocalBusiness` root with `Corporation` nested; optional `knowsAbout` on the local business — see [franchisor-page-patterns.md](references/franchisor-page-patterns.md) |
+| Service page (Simple Silo) | `@graph`: `WebPage` (`isPartOf` `WebSite`, `mainEntity` and `about[0]` → `#service`, remaining `about` = CSV `Thing`s) plus sibling `Service`. No `@type: CreativeWork`. `provider` → homepage `LocalBusiness` `@id` |
+| Franchise opportunity page (franchisor) | `WebPage` root with `Service` nested on `mainEntity`; **`provider` → `#corporation`**; franchising-topic `WebPage.about` CSV |
+| About page | `AboutPage` root. Nest each `Person` inside `about`; `worksFor` → typed `#corporation` → **`aboutpage.jsonld`** + **`aboutpage-implementation.md`** |
+| Contact page | `ContactPage` root. Nest `ContactPoint` on `mainEntity.contactPoint`; visible fields only; `mainEntity` → `#localbusiness` → **`contactpage.jsonld`** + **`contactpage-implementation.md`** |
+| Location page (single GBP, Simple Silo) | `WebPage` root. Nest `ItemList` on `mentions`. `mainEntity` / `about[0]` → **same** `LocalBusiness` `@id` as homepage (no duplicated `LocalBusiness` node) |
 | City page (multi-GBP) | `LocalBusiness` subtype on city URL; homepage keeps `Corporation` |
 
 **Client deliverables (mandatory):** Every `*.jsonld` file on disk must be wrapped in `<script type="application/ld+json">` … `</script>` — CMS copy-paste ready. See **[jsonld-script-wrapper.md](references/jsonld-script-wrapper.md)**. Omit wrapper only when user explicitly requests raw JSON.
@@ -211,24 +213,24 @@ See **[references/silo-and-page-patterns.md](references/silo-and-page-patterns.m
 
 ### Topic entities — CSV source (Step 2b → knowsabout-entity-research)
 
-Service and location pages **require** `{project}/02-deliverables/2.4-schema/knowsabout/{slug}-knowsabout.csv` before JSON-LD (legacy `resources/schema/` paths: read-only). Write service JSON-LD to `02-deliverables/2.4-schema/services/service-{slug}.jsonld` and location JSON-LD to `02-deliverables/2.4-schema/locations/location-{slug}.jsonld`. **Step 2c** (location pages) may add `{slug}-geo-triggers.csv` first — merge those terms as extra location seeds. **Step 2b** ([entity-csv-preflight.md](references/entity-csv-preflight.md)) glob-checks each slug and **invokes** **`knowsabout-entity-research`** when files are missing or Grokipedia-incomplete — same explicit-invocation pattern as Step 0 → **`business-dossier`**. Do not generate `WebPage.about` `Thing` nodes without those CSVs on disk. Location high-impact POIs from ContentMaxima belong on **`WebPage.about`**, not `areaServed`.
+Service and location pages **require** `{project}/02-deliverables/2.4-schema/knowsabout/{slug}-knowsabout.csv` before JSON-LD (legacy `resources/schema/` paths: read-only). Write service JSON-LD to `02-deliverables/2.4-schema/services/service-{slug}.jsonld` and location JSON-LD to `02-deliverables/2.4-schema/locations/location-{slug}.jsonld`. **Step 2c** (location pages) may add `{slug}-geo-triggers.csv` first — merge those terms as extra location seeds. **Step 2b** ([entity-csv-preflight.md](references/entity-csv-preflight.md)) glob-checks each slug and **invokes** **`knowsabout-entity-research`** when files are missing or Grokipedia-incomplete — same explicit-invocation pattern as Step 0 → **`business-dossier`**. Do not generate service or location `WebPage.about` `Thing` nodes without those CSVs on disk. On a service page the Things sit on the `WebPage` inside `@graph`, and the `Service` is the other graph node. Do not add `@type: CreativeWork`. Location high-impact POIs from ContentMaxima belong on the location **`WebPage.about`**, not `areaServed`. Citywide places from the primary city matrix stay on that city page only; do not repeat them on supporting district or neighborhood pages ([supporting-location rule](references/contentmaxima-location-preflight.md#supporting-location-pages-do-not-share-citywide-places)).
 
 ### WebPage — `significantLink` (mandatory when `WebPage` is in `@graph`)
 
-On **every** service, location, or other page whose JSON-LD includes a `WebPage` node, set:
+The service-page `@graph` follows the Example `tree-trimming` example and does not add `significantLink`. On **every** location or other page whose JSON-LD includes a `WebPage` node outside that service graph, set:
 
 - `"significantLink": "[canonical page URL]"` — **same value as** `WebPage.url` (the URL where the script is deployed).
 
 Homepage-only graphs without `WebPage` are exempt. See **[references/webpage-significantlink.md](references/webpage-significantlink.md)**.
 
-### Topic entities on service pages (validator-critical)
+### Service page graph (Example pattern)
 
-- **`about`** is valid only on **`CreativeWork`** types (`WebPage`, `Article`, `AboutPage`, etc.) — **not** on `Organization`, `LocalBusiness`, or `HomeAndConstructionBusiness`. [validator.schema.org](https://validator.schema.org/) warns if `about` is placed on the homepage local business node. On sparse sites, use **`makesOffer`** + sibling **`Service`** in `@graph` and **`areaServed`** for places — see [sparse-site-homepage-patterns.md](references/sparse-site-homepage-patterns.md).
-- **`knowsAbout`** is valid only on **`Person`** and **`Organization`** (including `LocalBusiness` subtypes) — not on `Service` or `WebPage`.
-- On service pages, put adjacent-topic entities on **`WebPage.about`** as an array: `[{ "@id": "#service" }, …Thing objects]`.
-- Each `Thing`: `name`, `description` (public relevance only), `@id` (prefer Wikidata), `sameAs` (array of **all non-`-` URLs** from Wikipedia, Wikidata, and **Grokipedia** columns — Grokipedia required when present in CSV). **`description` is client-facing** — never copy skill, ContentMaxima, Count, resolver, or swap notes; see [client-facing-copy.md](references/client-facing-copy.md). Scan every `*.jsonld` for those tokens before handoff.
-- Keep the **`Service`** node lean: no topic list, no `knowsAbout`.
-- Full template: [references/schema-templates.md § Service page](references/schema-templates.md#service-page-simple-silo-contractor-sites--validated-pattern).
+Match `https://example.com/tree-trimming`. One `@graph` with two nodes:
+
+1. `WebPage` with `isPartOf` → `WebSite` (`@type`, `@id`, `name`, `url`), `primaryImageOfPage`, `mainEntity` → `{ "@id": "[page]#service" }`, and `about` starting with that same service `@id` then the CSV `Thing`s.
+2. `Service` with that `@id`, `provider` → the homepage local-business `@id`, and `areaServed`.
+
+Do **not** set `@type` to `CreativeWork`. The WebPage is not given that type. Do **not** replace this graph with a lone `Service`, and do **not** delete `about` or the topic `Thing`s. `knowsAbout` stays off `Service`. See [schema-templates.md § Service page](references/schema-templates.md#service-page-simple-silo-contractor-sites--validated-pattern).
 
 > **Reference**: See [references/instructions-detail.md](references/instructions-detail.md) for the mapping table, eligibility matrix, implementation guide, validation checklist, FAQ example, and tips. See [references/schema-templates.md](references/schema-templates.md) for compact starter JSON-LD blocks. See [references/silo-and-page-patterns.md](references/silo-and-page-patterns.md) for silo detection, GBP/location landing, and per-page-type templates.
 
@@ -246,7 +248,7 @@ Blog Post→BlogPosting/Article; Product→Product; FAQ→FAQPage; How-To→HowT
 
 ## Tips for Success
 
-Match visible content, avoid spammy schema, keep `dateModified` accurate, test before deploy, and monitor Search Console. For local homepage `logo` / `image` / `geo` / `sameAs`, complete Steps **0b** and **0c** — do not invent values or skip the asks because a dossier exists. Full list in [references/instructions-detail.md](https://github.com/aaron-he-zhu/seo-geo-claude-skills/blob/main/build/schema-markup-generator/references/instructions-detail.md#tips-for-success).
+Match visible content, avoid spammy schema, keep `dateModified` accurate, test before deploy, and monitor Search Console. For local homepage `logo`, `image`, and `sameAs`, complete Steps **0b** and **0c**. A dossier does not skip those asks and does not supply logo or image. `geo` uses the dossier coordinates unless the user overrides them. Full list in [references/instructions-detail.md](https://github.com/aaron-he-zhu/seo-geo-claude-skills/blob/main/build/schema-markup-generator/references/instructions-detail.md#tips-for-success).
 
 ## Schema Type Decision Tree
 
@@ -262,10 +264,10 @@ On user confirmation, save `memory/content/YYYY-MM-DD-<topic>.md` and promote ke
 - [Dedicated ID URI](references/dedicated-id-uri.md) - Canonical `LocalBusiness` `@id` when an ID page exists; universal `provider` / `mainEntity` / `about` references
 - [Dossier Preflight](references/dossier-preflight.md) - Step 0 Ops ICM hard gate (`01-intake/1.1-docs/` list-first), NAPW + GBP URL gate, `business-dossier` handoff, dossier → schema field map
 - [sameAs Intake](references/sameas-intake.md) - Step 0b mandatory ask (dossier alone does not skip), URL merge priority, Corporation + LocalBusiness placement
-- [Logo / image / geo intake](references/media-geo-intake.md) - Step 0c mandatory ask (paste / extract / omit only — proceed/generate/dossier-ready do not skip) plus CID `hasMap`
+- [Logo / image / geo intake](references/media-geo-intake.md) - Step 0c logo/image ask (paste / extract / omit). `geo` defaults to dossier Latitude/Longitude unless the user overrides. Plus CID `hasMap`
 - [Maps CID preflight](scripts/resolve-maps-cid.mjs) - resolve share / maps.app / place URLs to `https://www.google.com/maps?cid={CID}` before `hasMap` / Maps `sameAs`
 - [Schema artifact layout](references/schema-artifact-layout.md) - Canonical paths: `02-deliverables/2.4-schema/` (`knowsabout/`, `contentmaxima/`, `services/`, `locations/`, `_tmp/`); legacy `resources/schema/` read fallbacks
-- [ContentMaxima location preflight](references/contentmaxima-location-preflight.md) - Step 2c soft stop: offer Matrix per city, extract Count ≥ 40 into `WebPage.about` (not POI `areaServed`)
+- [ContentMaxima location preflight](references/contentmaxima-location-preflight.md) - Step 2c soft stop: offer Matrix per primary city and per supporting district; citywide places stay on the primary city page
 - [Client-facing copy](references/client-facing-copy.md) - No skill, ContentMaxima, Count, or resolver text in `*.jsonld` strings
 - [Geo-trigger extractor](scripts/extract-geo-triggers.mjs) - XLSX / algorithm-trigger CSV → `{slug}-geo-triggers.csv`
 - [Travel package recall](resources/travel-package-schema.md) - Light note: tour pages use `WebPage` + `BoatTrip`/`TouristTrip`; `TravelAction` is `potentialAction` only
@@ -279,6 +281,7 @@ On user confirmation, save `memory/content/YYYY-MM-DD-<topic>.md` and promote ke
 - [Silo & Page Patterns](references/silo-and-page-patterns.md) - Simple vs Complex silo, GBP location landing, Corporation + LocalBusiness, service/location page `@graph`
 - [Sparse-site homepage patterns](references/sparse-site-homepage-patterns.md) - Few-page campaigns: `makesOffer` + `Service` in `@graph`; **`about` invalid on LocalBusiness**; Grokipedia still required
 - [JSON-LD script wrapper](references/jsonld-script-wrapper.md) - Mandatory `<script type="application/ld+json">` wrapper on all client `*.jsonld` deliverables
+- [Single-root JSON-LD](references/single-root-jsonld.md) - No `@graph` siblings; one page root so the Schema.org validator shows one connected item
 - [Franchisor Page Patterns](references/franchisor-page-patterns.md) - Franchisor homepage, franchise-opportunity vs support services, AboutPage, ContactPage, typed cross-refs
 
 ## Upstream / Next Skills

@@ -12,7 +12,7 @@ Guidelines for selecting the right schema types based on content, industry, and 
 |-------------|---------------|-------------------|----------------------|
 | Blog post / article | Article | FAQ, HowTo, Speakable | Article carousel, FAQ rich result |
 | Product page | Product | Review, Offer, AggregateRating | Product snippet with price/rating |
-| Service page | Service + WebPage (`@graph`) | `provider` → homepage `LocalBusiness` `@id` (dedicated ID URI when provided); FAQ if visible | Service snippet |
+| Service page | `@graph`: `WebPage` + `Service` (Example `tree-trimming`). No `@type: CreativeWork` | `provider` → homepage `LocalBusiness` `@id` (dedicated ID URI when provided); FAQ if visible | Service snippet |
 | How-to guide | HowTo | Article, FAQ | How-to rich result with steps |
 | FAQ page | FAQPage | Article | FAQ accordion in SERP |
 | Recipe | Recipe | Video, AggregateRating | Recipe carousel |
