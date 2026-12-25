@@ -2,14 +2,14 @@
 /**
  * Glen Patel Business Dossier Composer
  *
- * Pre-gather: SerpAPI (GBP + place details) + Firecrawl (website, reviews, owner, BBB, registry)
+ * Pre-gather: Monid Litescrape (GBP + place details) + Firecrawl (website, reviews, owner, BBB, registry)
  * Synthesis: xAI Grok (default grok-4.5) with live search
- * Output: Markdown + standard DOCX at {campaign}/01-intake/1.1-docs/
+ * Output: Markdown + standard DOCX at {campaign}/outputs/business-dossier/
  *
  * Env:
  *   GROK_API_KEY (required)
- *   SERPAPI_API_KEY (pre-gather — strongly recommended)
- *   FIRECRAWL_API_KEY (pre-gather — via firecrawl CLI auth)
+ *   MONID_API_KEY (pre-gather - strongly recommended)
+ *   FIRECRAWL_API_KEY (pre-gather - via firecrawl CLI auth)
  */
 
 import fs from 'fs';
@@ -127,11 +127,11 @@ Options:
   --phone TEXT             Primary phone (required)
   --website TEXT           Official website: exactly one https URL (live/canonical host)
   --gbp-url URL            Maps / GBP URL (required). Share / maps.app / place URLs are resolved to https://www.google.com/maps?cid={CID} before write. Compose stops if CID cannot be resolved.
-  --project-dir PATH       Campaign folder; dossier writes to 01-intake/1.1-docs/
+  --project-dir PATH       Campaign folder; dossier writes to outputs/business-dossier/
   --output-dir PATH        Optional override for dossier output directory
   --model TEXT             xAI model slug (default: ${DEFAULT_MODEL})
-  --skip-pregather         Skip SerpAPI + Firecrawl pre-gather (Grok only)
-  --skip-firecrawl         Skip Firecrawl steps; keep SerpAPI pre-gather
+  --skip-pregather         Skip Monid GBP + Firecrawl pre-gather (Grok only)
+  --skip-firecrawl         Skip Firecrawl steps; keep Monid GBP pre-gather
   --keep-artifacts         Keep temp pre-gather scratch dir (debug only)
   --dry-run                Validate inputs + geocode + show paths; no Grok/pre-gather
   --help
@@ -140,8 +140,8 @@ Pre-gather scratch (temp — deleted after success unless --keep-artifacts):
   {tmpdir}/business-dossier-{slug}-{timestamp}/
 
 Output (campaign layout — only deliverables):
-  {campaign}/01-intake/1.1-docs/{Business-Name}-Dossier.md
-  {campaign}/01-intake/1.1-docs/{Business-Name}-Dossier.docx
+  {campaign}/outputs/business-dossier/{Business-Name}-Dossier.md
+  {campaign}/outputs/business-dossier/{Business-Name}-Dossier.docx
   If the campaign is not goldenized, still writes there and sets needs_goldenize.`;
 }
 
@@ -266,7 +266,7 @@ async function stampPlaceId(markdown, { pregatherBundle, cid, log }) {
     const resolved = await resolvePlaceIdFromCid(cid);
     if (resolved.ok) {
       placeId = resolved.place_id;
-      source = 'serpapi_data_cid';
+      source = 'monid_litescrape_data_cid';
     } else {
       log.push(`WARNING: could not resolve **Place ID:** from GBP CID (${resolved.error}).`);
     }
@@ -523,7 +523,7 @@ async function main() {
       needs_goldenize_message: goldenize.needs_goldenize_message,
       scratch_dir_pattern: path.join(os.tmpdir(), `business-dossier-${slug}-{timestamp}`),
       grok_api_key_present: Boolean(process.env.GROK_API_KEY),
-      serpapi_key_present: Boolean(process.env.SERPAPI_API_KEY),
+      monid_api_key_present: Boolean(process.env.MONID_API_KEY),
       firecrawl_cli: 'run firecrawl --status to verify',
     };
     console.log(JSON.stringify(summary, null, 2));
@@ -536,7 +536,7 @@ async function main() {
   if (!args.skipPregather) {
     workDir = createWorkDir(slug);
     log.push(`Scratch dir: ${workDir}`);
-    log.push('Starting pre-gather (SerpAPI + Firecrawl)...');
+    log.push('Starting pre-gather (Monid Litescrape GBP + Firecrawl)...');
     pregatherBundle = await pregatherDossier({
       name: args.name,
       address: args.address,
@@ -553,12 +553,12 @@ async function main() {
   }
 
   if (!args.geo?.ok) {
-    const serpGeo = applySerpGpsFallback(args.geo, pregatherBundle?.place_details);
-    if (serpGeo?.ok) {
-      args.geo = serpGeo;
+    const gbpGeo = applySerpGpsFallback(args.geo, pregatherBundle?.place_details);
+    if (gbpGeo?.ok) {
+      args.geo = gbpGeo;
       const out = geoForOutput(args.geo);
       log.push(
-        `Geocoded address (SerpAPI fallback) → ${out.latitude}, ${out.longitude}`
+        `Geocoded address (Monid Litescrape GBP fallback) -> ${out.latitude}, ${out.longitude}`
       );
     }
   }

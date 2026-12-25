@@ -10,7 +10,7 @@ Trigger with the campaign path. Init must already have written `02-plan/siteswar
 
 ## Four moves
 
-1. **Sources.** `01-resources/image-library/sources.md` lists the Google Business Profile, Facebook, and Instagram to pull. GBP uses the SerpAPI By-owner photo pull (`scripts/gbp-serpapi-owner.mjs`). Facebook and Instagram go through Monid discover, then inspect, then run. JPEG, PNG, WebP, and GIF only.
+1. **Sources.** `01-resources/image-library/sources.md` lists the Google Business Profile, Facebook, and Instagram to pull. GBP uses the Monid Litescrape By-owner photo pull (`scripts/gbp-owner-photos.mjs`). Facebook and Instagram go through Monid discover, then inspect, then run. JPEG, PNG, WebP, and GIF only.
 2. **Ingest.** `node scripts/ingest.mjs --campaign-dir "..." --payloads payloads.json`. The first ingest copies `templates/classify.mjs` into this campaign's `image-library/` when that file is missing. It will not overwrite one you have already edited.
 3. **Classify.** Edit that campaign `classify.mjs`: set KEEP and OFF_TOPIC for this business, then `CLASSIFIER_READY = true`. Two campaigns must not share a prompt. Then `node scripts/classify.mjs --campaign-dir "..."`. Needs `GEMINI_API_KEY`. Evergreen candidates land in `review/` and `review-queue.md`. Off-topic, dated promo, and non-images are filtered out. That filter is not an approval.
 4. **You approve.** The agent never approves, including when a later run uses `gate_mode auto`.

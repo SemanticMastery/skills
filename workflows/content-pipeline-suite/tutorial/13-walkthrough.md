@@ -372,7 +372,7 @@ const CLASSIFIER_READY = true;
 ```
 
 ```bash
-node scripts/gbp-serpapi-owner.mjs --campaign-dir "…" --q "Ridgeline Tree Care"
+node scripts/gbp-owner-photos.mjs --campaign-dir "…" --q "Ridgeline Tree Care"
 node scripts/ingest.mjs --campaign-dir "…" --payloads payloads.json
 node scripts/classify.mjs --campaign-dir "…"
 ```

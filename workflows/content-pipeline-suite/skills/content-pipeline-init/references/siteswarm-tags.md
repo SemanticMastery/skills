@@ -31,16 +31,25 @@ Record the SoT path on the **init** manifest `plan.siteswarm_taxonomy` field.
 
 ## Procedure
 
-1. Extract unique `Cluster` values:
+The taxonomy is written by the sibling portable CLI at `../editorial-roadmap-taxonomy/scripts/editorial-roadmap.mjs`. When that sibling folder or script is missing, hard-stop with a message naming `editorial-roadmap-taxonomy`; do not write a partial taxonomy and do not continue. For a roadmap-only or taxonomy-only session, point the operator at the standalone **`editorial-roadmap-taxonomy`** skill.
+
+1. Extract unique `Cluster` values (the portable `cluster` subcommand; `scripts/extract-roadmap-clusters.mjs` is a read-only helper):
 
 ```bash
-node scripts/extract-roadmap-clusters.mjs --campaign-dir "..."
+node "{sibling}/editorial-roadmap-taxonomy/scripts/editorial-roadmap.mjs" cluster --campaign-dir "{campaign_dir}"
 ```
 
 2. Search the same **Agency** folder (`{campaign_dir}/..`) for other `siteswarm-tag-taxonomy.md` files. If a sibling in the same vertical already has a live allowlist, **reuse those topic strings** and remap this campaign's clusters onto them. Summit Tree Service uses the Ridgeline Tree Care topic tags (not a second invented set). Drop geo tags that do not apply here.
-3. If no sibling allowlist: map clusters with the rules below. Prefer fewer tags than clusters.
+3. If no sibling allowlist: map clusters with the rules below. Prefer fewer tags than clusters. Aim for about half to three-quarters as many topic tags as unique clusters, never one unique tag per cluster.
 4. Optionally `list_sites` on SiteSwarm. If a matching `* Blog` (or the campaign site) exists, note `site_id` + name on the taxonomy. If none, write `site_id: none yet`.
-5. Write `02-plan/siteswarm-tag-taxonomy.md` in the output format below. Sync an existing `04-publish/` copy.
+5. Write one taxonomy scratch chunk in the **Content Pipeline Suite format** (output format below) and apply it with `--replace`:
+
+```bash
+node "{sibling}/editorial-roadmap-taxonomy/scripts/editorial-roadmap.mjs" write-taxonomy --campaign-dir "{campaign_dir}" --from "{scratch_dir}/taxonomy-chunk.md" --replace
+```
+
+The CLI writes `02-plan/siteswarm-tag-taxonomy.md` in suite format, enforces at most 12 allowlist tags, requires every unique roadmap Cluster to be mapped, and requires every primary and geo tag to be in the Allowlist. It syncs an existing `04-publish/` copy only and never creates `04-publish/`. A legacy 1:1 taxonomy on disk stays readable and is reported as needing a rewrite; `--replace` converts it to suite format.
+
 6. Record the path on the init manifest. Then finish init (`init_complete` only when roadmap + taxonomy exist) and suggest **content-pipeline-photo-library**.
 
 ## Mapping rules
@@ -157,7 +166,7 @@ Map `editorial-roadmap.md` **Cluster** to one primary topic tag. Add a geo tag o
 |-----------------|-------------|-------------------------------|
 | Example Cluster | Example Tag | — |
 
-### City → geo quick ref
+### City → county quick ref
 
 No geo tags on this campaign.
 
@@ -175,7 +184,7 @@ No geo tags on this campaign.
 - Tags go live on first `create_post` with `tag_list`. Do not seed dummy posts.
 ```
 
-Every unique roadmap cluster must appear in the mapping table. Every primary/geo value must appear in the Allowlist.
+Every unique roadmap cluster must appear in the mapping table. Every primary/geo value must appear in the Allowlist. The Allowlist holds at most 12 tags. The `### City → county quick ref` heading is the one the suite parser recognizes (`City → geo quick ref` is not read as a county map). For the full template, the neutral worked example, and the validation checklist, see the sibling skill's `references/taxonomy-format.md`.
 
 ## Agent rules (runtime)
 

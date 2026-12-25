@@ -1,6 +1,6 @@
 # content-pipeline-photo-library
 
-**Version:** 1.8.0  
+**Version:** 1.9.0  
 **Semantic Mastery Mastermind** — Bradley Benner  
 **License:** Semantic Mastery Member License. See LICENSE-MEMBERS.md at the repository root.
 
@@ -36,10 +36,9 @@ Then run **this** skill (setup operator). After HITL, the writing team can run *
 
 | Variable / tool | Used by |
 |---|---|
-| `SERPAPI_API_KEY` | GBP Photos → By owner (`scripts/gbp-serpapi-owner.mjs`) |
+| `MONID_API_KEY` | GBP Photos → By owner (`scripts/gbp-owner-photos.mjs` via Monid Litescrape) + optional Facebook / Instagram |
 | `GEMINI_API_KEY` | Classify dispatch (`scripts/classify.mjs`) |
 | `PHOTO_LIBRARY_GEMINI_MODEL` | Optional. Default `gemini-2.5-flash` |
-| Monid (optional) | Facebook / Instagram discover → inspect → run |
 
 Do not commit keys into project files. Restart your IDE/agent after setting env vars.
 
@@ -94,7 +93,7 @@ Example phrases:
 Or run scripts directly:
 
 ```bash
-node path/to/content-pipeline-photo-library/scripts/gbp-serpapi-owner.mjs \
+node path/to/content-pipeline-photo-library/scripts/gbp-owner-photos.mjs \
   --campaign-dir "/abs/path/to/campaign" --q "Brand Name"
 
 node path/to/content-pipeline-photo-library/scripts/ingest.mjs \

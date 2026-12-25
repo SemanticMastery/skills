@@ -1,11 +1,11 @@
 # business-dossier
 
-**Semantic Mastery Mastermind** — the operator Benner  
+**Semantic Mastery Mastermind** — Bradley Benner  
 **License:** Semantic Mastery Member License. See LICENSE-MEMBERS.md at the repository root.
 
 ## What this skill does
 
-Builds a triangulated local-business dossier (Markdown + DOCX) with SerpAPI/Firecrawl pre-gather and xAI Grok live search synthesis.
+Builds a triangulated local-business dossier (Markdown + DOCX) with Monid (Litescrape) / Firecrawl pre-gather and xAI Grok live search synthesis.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Builds a triangulated local-business dossier (Markdown + DOCX) with SerpAPI/Fire
 - `npm install` inside `scripts/` (optional `jszip` transitive tooling)
 - **Windows** recommended for DOCX generation (PowerShell Compress-Archive)
 - Optional: [Firecrawl CLI](https://github.com/firecrawl/firecrawl) authenticated for richer pre-gather
-- Optional: [SerpAPI](https://serpapi.com/) key for GBP enrichment
+- Optional: [Monid](https://monid.ai/) key for GBP enrichment via Litescrape `/google/maps`
 
 ## API keys (bring your own)
 
@@ -23,7 +23,7 @@ Store credentials as **environment variables** (recommended). Do not commit keys
 | Variable | Required |
 |---|---|
 | `GROK_API_KEY` | Yes |
-| `SERPAPI_API_KEY` | Recommended |
+| `MONID_API_KEY` | Recommended |
 | Firecrawl CLI login | Recommended for full pre-gather |
 
 After setting User-level env vars on Windows, restart your IDE/agent so it picks them up.
@@ -41,8 +41,6 @@ Copy that folder into **one** of these locations (create the parent if needed):
 | Codex / OpenAI agents | `.agents/skills/` or tool-specific skills path |
 | OpenCode / other Agent Skills hosts | Project or user `skills/` folder that loads `SKILL.md` |
 
-**Zip filename:** `business-dossier-v1.3.0.zip` (matches `SKILL.md` `metadata.version`).
-
 **Zip layout:**
 
 ```text
@@ -52,7 +50,7 @@ business-dossier/
   …
 ```
 
-Keep the zip filename version (`business-dossier-v1.3.0.zip`) so you can tell which release is installed.
+Keep the zip filename version (`business-dossier-v1.4.0.zip`) so you can tell which release students installed.
 
 Optional: if you use the open skills CLI: `npx skills add <path-or-repo>` when supported by your host.
 
@@ -63,7 +61,6 @@ cd business-dossier/scripts
 npm install
 ```
 
-
 ## Usage
 
 Ask your agent to run the **business-dossier** skill with NAPW + GBP URL, or call `scripts/compose-business-dossier.mjs` as shown in `SKILL.md`.
@@ -72,14 +69,14 @@ Ask your agent to run the **business-dossier** skill with NAPW + GBP URL, or cal
 
 Unless overridden with CLI flags, deliverables write under:
 
-`{project}/01-intake/1.1-docs/`
+`{project}/outputs/business-dossier/`
 
 Run commands with **cwd = your project folder**.
 
 ## Attribution
 
-Packaged for Semantic Mastery Mastermind by the operator Benner.
+Packaged for Semantic Mastery Mastermind by Bradley Benner.
 
 ## Support
 
-Questions about this skill: ask inside Semantic Mastery Mastermind (the operator Benner).
+Questions about this skill: ask inside Semantic Mastery Mastermind (Bradley Benner).

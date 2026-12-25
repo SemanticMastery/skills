@@ -41,7 +41,7 @@ This artifact describes what the company offers. It does not select an ICP, deci
 
 ## Step 1: Resolve the client campaign root
 
-Resolve the folder that contains the campaign folder directories:
+Resolve the folder that contains the campaign layout directories:
 
 - `01-intake/`
 - `02-deliverables/`
@@ -60,7 +60,7 @@ Set:
 
 **Read-only legacy inputs (optional):** if dossier/crawl still exist under `{campaign-root}/outputs/business-dossier/` or `outputs/dataforseo-onpage-crawl/` from older shareable runs, accept them as **inputs only**. Never write Product Documentation there.
 
-Stop if the campaign root cannot be resolved. Create `01-intake/1.1-docs/` only when saving the artifact if the campaign folder docs folder is missing. Do **not** create `outputs/`.
+Stop if the campaign root cannot be resolved. Create `01-intake/1.1-docs/` only when saving the artifact if the campaign layout docs folder is missing. Do **not** create `outputs/`.
 
 ## Step 2: Handle an existing canonical artifact
 

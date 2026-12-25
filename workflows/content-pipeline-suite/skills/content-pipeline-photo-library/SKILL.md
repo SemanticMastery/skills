@@ -10,9 +10,9 @@ description: >-
   content-pipeline-init (roadmap + SiteSwarm taxonomy must exist),
   before handing the campaign to writers for content-pipeline-run.
   Does not wire Fal or SiteSwarm publish.
-  (v1.8.0)
+  (v1.9.0)
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Content Pipeline Photo Library (Orchestrator)
@@ -70,7 +70,7 @@ Skill root = this folder (next to `SKILL.md`).
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/gbp-serpapi-owner.mjs` | **GBP first path** — SerpAPI Maps Photos → By owner. Do not start GBP with a generic Maps-image scrape. |
+| `scripts/gbp-owner-photos.mjs` | **GBP first path** — Monid Litescrape `/google/maps-photo-list` (`category=by_owner`). Do not start GBP with a generic Maps-image scrape. |
 | `scripts/ingest.mjs` | Read `sources.md`, persist inbox JPEG/PNG/WebP/GIF + provenance |
 | `scripts/classify.mjs` | **Dispatch only.** Loads the campaign `image-library/classify.mjs` prompt, then runs Gemini. Hard-stops if that file is missing. |
 | `{pipeline_dir}/01-resources/image-library/classify.mjs` | **Campaign-owned** `buildClassifyPrompt`. Copy from `templates/classify.mjs` and edit KEEP/OFF_TOPIC. |
@@ -83,7 +83,7 @@ Skill root = this folder (next to `SKILL.md`).
 Run with **Node.js 20+**. cwd may be anywhere; pass absolute `--campaign-dir`.
 
 ```bash
-node scripts/gbp-serpapi-owner.mjs --campaign-dir "/abs/path/to/campaign" --q "Brand Name"
+node scripts/gbp-owner-photos.mjs --campaign-dir "/abs/path/to/campaign" --q "Brand Name"
 node scripts/ingest.mjs --campaign-dir "/abs/path/to/campaign"
 node scripts/classify.mjs --campaign-dir "/abs/path/to/campaign"
 node scripts/apply-review.mjs --campaign-dir "/abs/path/to/campaign" --approve ig_123
@@ -111,7 +111,7 @@ node scripts/match-library.mjs --campaign-dir "/abs/path/to/campaign" --post-tag
 
 Follow [scraper-routing.md](references/scraper-routing.md).
 
-1. **GBP is a dedicated path.** Run `scripts/gbp-serpapi-owner.mjs` (SerpAPI `google_maps_photos`, category **By owner**) and ingest that payload. Do not start GBP with a generic Maps listing image scrape (those return chrome / one thumbnail / wrong actors).
+1. **GBP is a dedicated path.** Run `scripts/gbp-owner-photos.mjs` (Monid Litescrape `/google/maps-photo-list`, `category=by_owner`, using `MONID_API_KEY`) and ingest that payload. Do not start GBP with a generic Maps listing image scrape (those return chrome / one thumbnail / wrong actors).
 2. **Facebook / Instagram:** discover → inspect → run a photos/posts actor (see scraper-routing). If Monid is installed, use discover → inspect → run with the short queries in that reference.
 3. Persist JPEG/PNG/WebP/GIF bytes immediately — skip HTML, video, empty, or other non-image payloads (do not write `.bin`).
 4. Run ingest:

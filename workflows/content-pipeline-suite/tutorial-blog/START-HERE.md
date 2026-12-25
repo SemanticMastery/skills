@@ -9,7 +9,7 @@ The earlier combined course is still at [https://docshare.us/content-pipeline-su
 
 ## The one-paragraph version
 
-Run **`content-pipeline-init`** once per campaign (version 1.3.5). It scaffolds `06-content-pipeline/`, fills eight research classes, and writes an editorial roadmap plus a SiteSwarm tag taxonomy. Then **`content-pipeline-photo-library`** (1.8.0) ingests real photos and waits for you to approve them. Then **`content-pipeline-run`** (1.6.4) produces **one roadmap slot** from brief through schema. **`expert-interview`** (0.1.1) keeps a story bank current on a cadence. **`voice-interview`** (0.1.1) lands a Voice DNA file the draft step can use. A missing story bank or a missing Voice DNA file does not block the first post.
+Run **`content-pipeline-init`** once per campaign (version 1.3.6). It scaffolds `06-content-pipeline/`, fills eight research classes, and writes an editorial roadmap plus a SiteSwarm tag taxonomy. Then **`content-pipeline-photo-library`** (1.8.0) ingests real photos and waits for you to approve them. Then **`content-pipeline-run`** (1.6.4) produces **one roadmap slot** from brief through schema. **`expert-interview`** (0.1.1) keeps a story bank current on a cadence. **`voice-interview`** (0.1.1) lands a Voice DNA file the draft step can use. A missing story bank or a missing Voice DNA file does not block the first post.
 
 ## Read in this order
 
@@ -33,7 +33,7 @@ If you only have twenty minutes: read 00, then 01, then the first-post sequence 
 
 | Skill | Version in this lesson | Role |
 |---|---|---|
-| `content-pipeline-init` | 1.3.5 | Research pack, roadmap, tags |
+| `content-pipeline-init` | 1.3.6 | Research pack, roadmap, tags |
 | `content-pipeline-photo-library` | 1.8.0 | Real photos, you approve |
 | `content-pipeline-run` | 1.6.4 | One post: brief through schema |
 | `expert-interview` | 0.1.1 | Recurring story series |

@@ -1,6 +1,6 @@
 # content-pipeline-init
 
-**Version:** 1.3.5  
+**Version:** 1.3.6  
 **Semantic Mastery Mastermind** — Bradley Benner  
 **License:** Semantic Mastery Member License. See LICENSE-MEMBERS.md at the repository root.
 
@@ -21,15 +21,17 @@ It does **not** produce 03-write slots (brief → images). That is `content-pipe
 | Version | Scope |
 |---------|--------|
 | **1.0.0** | Scaffold, inventory eight resources, companion waves, copy into `01-resources/`. |
-| **1.1.0** (this package) | Also writes the Editorial Roadmap and SiteSwarm tag taxonomy in `02-plan/` (required for `init_complete`). After init, run `content-pipeline-photo-library` if installed, then `content-pipeline-run`. |
+| **1.1.0** | Also writes the Editorial Roadmap and SiteSwarm tag taxonomy in `02-plan/` (required for `init_complete`). After init, run `content-pipeline-photo-library` if installed, then `content-pipeline-run`. |
+| **1.3.6** (this package) | Steps 6-7 run the portable `editorial-roadmap-taxonomy` skill CLI at the sibling folder `../editorial-roadmap-taxonomy/scripts/editorial-roadmap.mjs` (`gather`, `write-roadmap`, `cluster`, `write-taxonomy`). Hard-stops naming `editorial-roadmap-taxonomy` when the sibling skill is missing. The taxonomy is written in the Content Pipeline Suite format (`## Allowlist` `| Tag | Use for |` plus `## Cluster → tag mapping`, at most 12 allowlist tags). |
 
-Keep the zip filename version (`content-pipeline-init-v1.3.5.zip`) so you can tell which release students installed.
+Keep the zip filename version (`content-pipeline-init-v1.3.6.zip`) so you can tell which release students installed.
 
 ## Requirements
 
 - **Node.js 20+** (LTS recommended)
 - An AI agent host that loads Agent Skills (`SKILL.md`)
 - Local copy of the **Content-Pipeline-ICM** template (`content-pipeline-icm.zip`)
+- The sibling skill **`editorial-roadmap-taxonomy`** installed in the same skills folder (Steps 6-7 call `../editorial-roadmap-taxonomy/scripts/editorial-roadmap.mjs`; init hard-stops when it is missing)
 - Companion skills installed as needed (see below)
 
 ## API keys (bring your own)

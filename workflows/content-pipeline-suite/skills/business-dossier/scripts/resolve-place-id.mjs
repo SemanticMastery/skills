@@ -6,7 +6,7 @@
  * --cid DIGITS     CID when no dossier is passed
  * --write          Write **Place ID:** into the dossier when it was missing
  *
- * Existing valid Place ID: no network. Missing Place ID: SerpAPI data_cid.
+ * Existing valid Place ID: no network. Missing Place ID: Monid Litescrape data_cid.
  */
 
 import fs from "fs";
@@ -70,7 +70,7 @@ emit(
     ok: true,
     place_id: resolved.place_id,
     title: resolved.title,
-    source: "serpapi_data_cid",
+    source: "monid_litescrape_data_cid",
     written,
   },
   0

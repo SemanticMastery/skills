@@ -59,9 +59,9 @@ Photo classification. `GEMINI_API_KEY`, default model `gemini-2.5-flash`, overri
 
 No key means no automated classification, which means no photo library, which means stage 3.5 always generates. That is a working configuration, just a less distinctive one.
 
-### SerpAPI — optional, blog track only
+### Monid (Litescrape) — optional, blog track only
 
-The Google Business Profile photo path: `google_maps_photos`, category **By owner**. This is a dedicated path for a reason — a generic Maps image scrape returns interface chrome, one thumbnail, or photos of the wrong subject.
+The Google Business Profile photo path: Monid `litescrape /google/maps-photo-list`, category **By owner** (`MONID_API_KEY`). This is a dedicated path for a reason — a generic Maps image scrape returns interface chrome, one thumbnail, or photos of the wrong subject. Monid also handles Facebook and Instagram photo scraping via discover -> inspect -> run.
 
 ### Fal.ai — optional, blog track only
 
@@ -115,7 +115,7 @@ Set these as **user environment variables**, not files in a synced folder.
 | `DATAFORSEO_USERNAME` / `DATAFORSEO_PASSWORD` | crawl, PAA, fanout | Only for those |
 | `GEMINI_API_KEY` | photo classify | Blog track, if classifying |
 | `PHOTO_LIBRARY_GEMINI_MODEL` | photo classify | No, has a default |
-| `SERPAPI_API_KEY` | GBP owner photos | Blog track, if scraping GBP |
+| `MONID_API_KEY` | GBP owner photos (Litescrape) + FB/IG | Blog track, if scraping GBP/social |
 | `FAL_AI_API_KEY` or `FAL_KEY` | stage 3.5 | Blog track, if generating |
 | `CONTENT_MAXIMA_SKILL_ROOT` | Matrix loop | Pages track |
 | `CONTENT_MAXIMA_EMAIL` / `CONTENT_MAXIMA_PASSWORD` | Matrix, Personas | Pages track |

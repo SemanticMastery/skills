@@ -17,7 +17,7 @@ Creates or refreshes a client's canonical **Product-Documentation.md** — durab
 
 ## API keys (bring your own)
 
-This skill does **not** call paid APIs directly. Companion skills may require their own env vars (DataForSEO, Grok, SerpAPI, etc.).
+This skill does **not** call paid APIs directly. Companion skills may require their own env vars (DataForSEO, Grok, Monid, etc.).
 
 ## Install (universal Agent Skills layout)
 

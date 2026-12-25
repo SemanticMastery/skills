@@ -21,7 +21,7 @@ Blog track only. Find the symptom, then the one fix.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Classify stops immediately | Campaign `classify.mjs` is still the untouched template | Set KEEP / OFF_TOPIC and `CLASSIFIER_READY = true` |
-| GBP pull is junk or a single thumbnail | The wrong photo source ran | Use `gbp-serpapi-owner.mjs` (By owner). Facebook and Instagram stay on Monid |
+| GBP pull is junk or a single thumbnail | The wrong photo source ran | Use `gbp-owner-photos.mjs` (By owner via Monid Litescrape). Facebook and Instagram also run on Monid |
 | `.bin` or HTML landed | Payload was not an image | Ingest keeps JPEG, PNG, WebP, GIF only |
 | Nothing in `approved/` | You have not approved, or everything was filtered | Approve from `review-queue.md`. Off-topic is a filter, not a queue you approve |
 | Run says the library scripts are missing | Ingest or seed did not refresh `{pipeline}/scripts/` | `seed-helpers.mjs --campaign-dir` from the photo-library skill |

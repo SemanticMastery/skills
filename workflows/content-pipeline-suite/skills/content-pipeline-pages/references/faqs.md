@@ -11,7 +11,7 @@ If yes: pull typical questions, then write answers that **answer the question fi
 ## Tool order
 
 1. **DataForSEO PAA** via the existing `dataforseo-paa-queries` skill (`fetch-paa.mjs`). Seed = the page’s commercial seed (or the operator’s keyword). Location = the campaign market, formatted like `City,State,United States`. Prefer `--no-expand` unless the operator asks for a deeper tree.
-2. Do not call SerpAPI, Monid, or Firecrawl for the same PAA job unless DataForSEO is blocked. Then say so and offer to switch.
+2. Do not call Monid (Cloro) or Firecrawl for the same PAA job unless DataForSEO is blocked. Then say so and offer to switch.
 
 PAA skill note: SERP Live Advanced is REST (`DATAFORSEO_USERNAME` / `DATAFORSEO_PASSWORD`), run through context-mode `ctx_batch_execute`, not Shell.
 

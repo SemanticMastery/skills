@@ -1,5 +1,5 @@
 /**
- * Pre-gather research bundle for business dossier (SerpAPI + Firecrawl).
+ * Pre-gather research bundle for business dossier (Monid Litescrape GBP + Firecrawl).
  * Runs before Grok synthesis. Writes scratch artifacts under workDir (temp).
  */
 
@@ -8,11 +8,11 @@ import path from 'path';
 import os from 'os';
 import { execFileSync, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { monidRun } from './monid-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS_DIR = path.resolve(__dirname, '..');
 const GBP_SCRIPT = path.join(SCRIPTS_DIR, 'get-gbp-categories.mjs');
-const SERPAPI = 'https://serpapi.com/search.json';
 
 function readTextFileSafe(filePath, maxChars = 12000) {
   try {
@@ -68,8 +68,8 @@ function runFirecrawl(args, cwd, log) {
 }
 
 function fetchGbpCategories(gbpUrl, log) {
-  if (!process.env.SERPAPI_API_KEY) {
-    log.push('SERPAPI_API_KEY not set — skipping SerpAPI pre-gather.');
+  if (!process.env.MONID_API_KEY && !(process.env.DATAFORSEO_USERNAME && process.env.DATAFORSEO_PASSWORD)) {
+    log.push('MONID_API_KEY (and DataForSEO fallback) not set - skipping GBP pre-gather.');
     return null;
   }
   try {
@@ -78,37 +78,47 @@ function fetchGbpCategories(gbpUrl, log) {
       maxBuffer: 10 * 1024 * 1024,
     });
     const parsed = JSON.parse(raw);
-    log.push('SerpAPI get-gbp-categories.mjs succeeded.');
+    log.push(`GBP get-gbp-categories.mjs succeeded (${parsed?.result?.source || 'ok'}).`);
     return parsed;
   } catch (err) {
-    log.push(`SerpAPI get-gbp-categories.mjs failed: ${err.message}`);
+    log.push(`GBP get-gbp-categories.mjs failed: ${err.message}`);
     return null;
   }
 }
 
-async function fetchSerpPlaceDetails(placeId, log) {
-  if (!process.env.SERPAPI_API_KEY || !placeId) return null;
+async function fetchGbpPlaceDetails(placeId, log) {
+  if (!process.env.MONID_API_KEY || !placeId) return null;
   try {
-    const url = `${SERPAPI}?engine=google_maps&place_id=${encodeURIComponent(placeId)}&api_key=${encodeURIComponent(process.env.SERPAPI_API_KEY)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const place = json.place_results;
+    const run = await monidRun({
+      provider: 'litescrape',
+      endpoint: '/google/maps',
+      queryParams: { place_id: placeId, hl: 'en', gl: 'us' },
+      maxCost: 0.01,
+      tag: 'dossier-place-details',
+    });
+    const place = run.output?.place_results;
     if (!place) throw new Error('No place_results');
-    log.push('SerpAPI google_maps place_id detail fetch succeeded.');
+    log.push('Monid Litescrape /google/maps place_id detail fetch succeeded.');
     return place;
   } catch (err) {
-    log.push(`SerpAPI place detail fetch failed: ${err.message}`);
+    log.push(`Monid Litescrape place detail fetch failed: ${err.message}`);
     return null;
   }
 }
 
 function formatHours(place) {
-  if (place?.hours?.length) {
-    const today = place.hours.find((h) => h.current_day) || place.hours[0];
-    if (today?.hours) return today.hours;
-  }
   if (place?.open_state) return place.open_state;
+  if (Array.isArray(place?.hours) && place.hours.length) {
+    const today = place.hours.find((h) => h?.current_day) || place.hours[0];
+    if (today?.hours) return today.hours;
+    if (today && typeof today === 'object') {
+      const entries = Object.entries(today).filter(([, v]) => typeof v === 'string');
+      if (entries.length) {
+        const [day, val] = entries[0];
+        return `${day.charAt(0).toUpperCase()}${day.slice(1)}: ${val}`;
+      }
+    }
+  }
   if (place?.operating_hours?.hours?.length) {
     return place.operating_hours.hours.join('; ');
   }
@@ -144,8 +154,8 @@ export function buildDocxHeader({ name, place, gbpData }) {
   };
 }
 
-function summarizeSerpBundle(gbpData, placeDetails) {
-  const lines = ['## SerpAPI pre-gather (verify independently)'];
+function summarizeGbpBundle(gbpData, placeDetails) {
+  const lines = ['## GBP pre-gather via Monid Litescrape (verify independently)'];
   const biz = gbpData?.result?.business || {};
   const cats = gbpData?.result?.categories || {};
 
@@ -168,10 +178,16 @@ function summarizeSerpBundle(gbpData, placeDetails) {
     const hours = formatHours(placeDetails);
     if (hours) lines.push(`- Hours / open state: ${hours}`);
     if (placeDetails.description) lines.push(`- GBP description: ${placeDetails.description}`);
-    if (Array.isArray(placeDetails.user_reviews)) {
+    const reviewsList = Array.isArray(placeDetails.user_reviews)
+      ? placeDetails.user_reviews
+      : Array.isArray(placeDetails.user_reviews?.most_relevant)
+        ? placeDetails.user_reviews.most_relevant
+        : [];
+    if (reviewsList.length) {
       lines.push('- Sample GBP reviews:');
-      for (const r of placeDetails.user_reviews.slice(0, 5)) {
-        lines.push(`  - ${r.rating ?? '?'}★ ${(r.snippet || r.text || '').slice(0, 200)}`);
+      for (const r of reviewsList.slice(0, 5)) {
+        const body = r.description || r.snippet || r.text || '';
+        lines.push(`  - ${r.rating ?? '?'}★ ${body.slice(0, 200)}`);
       }
     }
   }
@@ -230,12 +246,12 @@ export async function pregatherDossier({
   const gbpData = fetchGbpCategories(gbpUrl, log);
   const placeId =
     gbpData?.result?.business?.place_id || gbpData?.resolved?.place_id || null;
-  const placeDetails = await fetchSerpPlaceDetails(placeId, log);
+  const placeDetails = await fetchGbpPlaceDetails(placeId, log);
 
   const firecrawlFiles = {};
   if (!skipFirecrawl) {
     if (!firecrawlAvailable()) {
-      log.push('Firecrawl CLI not available/authenticated — skipping Firecrawl pre-gather.');
+      log.push('Firecrawl CLI not available/authenticated - skipping Firecrawl pre-gather.');
     } else {
       const city = cityFromAddress(address);
       const websiteOut = path.join(gatherDir, 'website.md');
@@ -286,7 +302,7 @@ export async function pregatherDossier({
     gbpData,
   });
 
-  const serpSummary = summarizeSerpBundle(gbpData, placeDetails);
+  const gbpSummary = summarizeGbpBundle(gbpData, placeDetails);
   const firecrawlSummary = Object.keys(firecrawlFiles).length
     ? summarizeFirecrawlBundle(firecrawlFiles, log)
     : '';
@@ -308,7 +324,8 @@ export async function pregatherDossier({
         }
       : null,
     firecrawl_files: firecrawlFiles,
-    serp_summary: serpSummary,
+    gbp_summary: gbpSummary,
+    serp_summary: gbpSummary,
     firecrawl_summary: firecrawlSummary,
   };
 
@@ -318,11 +335,11 @@ export async function pregatherDossier({
 export function buildPregatherUserAppendix(bundle) {
   const parts = [
     '',
-    '# Pre-gathered research bundle (SerpAPI + Firecrawl)',
+    '# Pre-gathered research bundle (Monid Litescrape GBP + Firecrawl)',
     '',
     'Use these seeds for TSCR triangulation. Verify every node independently. Do not treat seeds as authoritative without cross-reference.',
     '',
-    bundle.serp_summary,
+    bundle.gbp_summary || bundle.serp_summary,
   ];
   if (bundle.firecrawl_summary) {
     parts.push('', bundle.firecrawl_summary);
@@ -331,12 +348,12 @@ export function buildPregatherUserAppendix(bundle) {
     '',
     '## Output formatting (DOCX-compatible)',
     '- Section headers: `[I] EXECUTIVE SUMMARY` through `[VII] BUSINESS DESCRIPTION` with NO trailing colon on the header line.',
-    '- [II] FIRMOGRAPHICS: markdown list (`- **Name:**`, `- **Address:**`, `- **Latitude:**`, `- **Longitude:**`, `- **Phone:**`, `- **Website:**`, `- **GBP URL:**`, `- **GBP CID:**`, `- **Place ID:**`, plus Geocode source / Geocoded address / Founding Date / Operating Hours when known). **Website:** is exactly one `https://` URL (live/canonical host after redirects — never apex and www together, never "(also …)"). Always include `- **GBP URL:**` as `https://www.google.com/maps?cid={CID}` (never maps.app.goo.gl or share.google), `- **GBP CID:**` with the raw Company ID, and `- **Place ID:**` with the Google Place ID from this bundle (`ChIJ…`, never the numeric CID). Use the provided Latitude / Longitude — do not invent coordinates.',
+    '- [II] FIRMOGRAPHICS: markdown list (`- **Name:**`, `- **Address:**`, `- **Latitude:**`, `- **Longitude:**`, `- **Phone:**`, `- **Website:**`, `- **GBP URL:**`, `- **GBP CID:**`, `- **Place ID:**`, plus Geocode source / Geocoded address / Founding Date / Operating Hours when known). **Website:** is exactly one `https://` URL (live/canonical host after redirects - never apex and www together, never "(also …)"). Always include `- **GBP URL:**` as `https://www.google.com/maps?cid={CID}` (never maps.app.goo.gl or share.google), `- **GBP CID:**` with the raw Company ID, and `- **Place ID:**` with the Google Place ID from this bundle (`ChIJ…`, never the numeric CID). Use the provided Latitude / Longitude - do not invent coordinates.',
     '- [III] SCOPE OF OPERATIONS: markdown list (`- **Core Services:**`, `- **Specialized Care:**` if applicable, `- **Service Territory:**`).',
     '- [IV] LEADERSHIP & CREDENTIALS: markdown list (`- **Principal:**`, `- **Professional Bio:**`, `- **Verified Credentials:**` with nested `-` items).',
-    '- [V] DIGITAL ECOSYSTEM: include a markdown table with columns `Platform | Handle/Link | Status` (3 columns). Include a `Google Maps (GBP)` row using the canonical CID URL `https://www.google.com/maps?cid={CID}` — never a maps.app or share.google redirect.',
+    '- [V] DIGITAL ECOSYSTEM: include a markdown table with columns `Platform | Handle/Link | Status` (3 columns). Include a `Google Maps (GBP)` row using the canonical CID URL `https://www.google.com/maps?cid={CID}` - never a maps.app or share.google redirect.',
     '- [VI] PUBLIC SENTIMENT ANALYSIS: markdown list (`- **Sentiment Score:** X / 5.0`, `- **Product Quality:**`, `- **Customer Service:**`, `- **Professional Reliability:**`, `- **Key Complaints:**`).',
-    '- Blank line after every [I]–[VII] header. Do not stack `**Label:**` lines without `- ` — CommonMark joins them.',
+    '- Blank line after every [I]-[VII] header. Do not stack `**Label:**` lines without `- ` - CommonMark joins them.',
     '- Do NOT include Maps UI paste artifacts, process chatter ("Gathering…"), chatbot closers, or "Would you like me to..." questions.',
     '- First line MUST be `[I] EXECUTIVE SUMMARY`. Return ONLY the seven-section dossier.'
   );

@@ -51,7 +51,7 @@ Before you debug, decide which of these you are looking at:
 | classify hard-stops | Campaign `classify.mjs` missing, or `CLASSIFIER_READY = false` | Copy `templates/classify.mjs`, edit KEEP/OFF_TOPIC, flip the flag |
 | classify hard-stops with that file present | No `siteswarm-tag-taxonomy.md` | Init steps 6–7 |
 | ingest hard-stops | No `sources.md` | Write it with the GBP / Facebook / Instagram targets |
-| GBP returns junk | Generic Maps scrape | Use `gbp-serpapi-owner.mjs`, category By owner |
+| GBP returns junk | Generic Maps scrape | Use `gbp-owner-photos.mjs`, category By owner |
 | A source returns nothing | Login wall | That source stops. Never ask a client for a password. |
 | `.bin` files in the library | Non-image payload persisted | Should not happen in 1.8.0; check magic-byte validation |
 | Party and sponsorship photos in review | `OFF_TOPIC` list too thin | Add them to the campaign classifier |

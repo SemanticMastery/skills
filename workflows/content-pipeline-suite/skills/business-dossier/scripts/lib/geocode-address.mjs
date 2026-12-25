@@ -2,7 +2,7 @@
  * Geocode a physical street address to latitude / longitude.
  *
  * Primary: OpenStreetMap Nominatim (no API key).
- * Fallbacks: CLI overrides, Google Maps URL pin (!3d/!4d), SerpAPI gps_coordinates.
+ * Fallbacks: CLI overrides, Google Maps URL pin (!3d/!4d), Monid Litescrape gps_coordinates.
  */
 
 const NOMINATIM_SEARCH = 'https://nominatim.openstreetmap.org/search';
@@ -258,30 +258,33 @@ export async function geocodeAddress(address, { latitude, longitude, mapsUrl, ti
 }
 
 /**
- * If geocode is still unresolved, use SerpAPI place GPS.
+ * If geocode is still unresolved, use GBP Maps place GPS (Monid Litescrape).
  * @param {object} geo
  * @param {object} [placeDetails]
  */
-export function applySerpGpsFallback(geo, placeDetails) {
+export function applyGbpGpsFallback(geo, placeDetails) {
   if (geo?.ok) return geo;
   const gps = parseSerpGps(placeDetails);
-  if (!gps) return geo || { ok: false, error: 'no serp gps' };
+  if (!gps) return geo || { ok: false, error: 'no gbp gps' };
   return {
     ok: true,
     ...gps,
     display_name: placeDetails?.title || '',
-    source: 'serpapi',
+    source: 'monid-litescrape',
     address: geo?.address || '',
     warning: geo?.error,
   };
 }
+
+/** Backward-compatible alias for applyGbpGpsFallback. */
+export const applySerpGpsFallback = applyGbpGpsFallback;
 
 const SOURCE_LABELS = {
   nominatim: 'OpenStreetMap Nominatim',
   cli: 'CLI override',
   'maps-url': 'Google Maps URL',
   'maps-page': 'Google Maps pin',
-  serpapi: 'SerpAPI Google Maps',
+  'monid-litescrape': 'Monid Litescrape Google Maps',
 };
 
 /** @param {string} [source] */

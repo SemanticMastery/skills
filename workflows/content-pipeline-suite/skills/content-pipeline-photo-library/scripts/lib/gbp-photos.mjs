@@ -1,17 +1,22 @@
 /**
- * SerpAPI Google Maps Photos helpers.
+ * GBP By-owner Photos helpers (Monid Litescrape /google/maps-photo-list).
  * Canonical GBP By-owner path. Do not use context.dev / damilo on Maps listing URLs.
  */
 
-export const OWNER_CATEGORY_HINT = "CgIgARICEAE";
-export const SCRAPER = "serpapi-google-maps-photos";
+export const OWNER_CATEGORY = "by_owner";
+export const SCRAPER = "monid-litescrape-google-maps-photos";
 
 export function mediaTok(s) {
   const x = String(s || "");
-  const m = x.match(
+  const known = x.match(
     /(AH1DqX[A-Za-z0-9_-]{8,}|AHRPTW[A-Za-z0-9_-]{8,}|AF1Qip[A-Za-z0-9_-]{8,}|AciI[A-Za-z0-9_-]{8,})/,
   );
-  return m ? m[1].replace(/=.*$/, "").slice(0, 28) : null;
+  if (known) return known[1].replace(/=.*$/, "").slice(0, 28);
+  const generic = x.match(
+    /lh3\.googleusercontent\.com\/(?:gps-cs-s|p|gps-proxy)\/([A-Za-z0-9_-]{12,})/i,
+  );
+  if (generic) return generic[1].replace(/=.*$/, "").slice(0, 28);
+  return null;
 }
 
 export function hiResUrl(u) {
@@ -28,12 +33,6 @@ export function keepOwnerPhotoUrl(u) {
   return true;
 }
 
-export function pickOwnerCategory(categories) {
-  const list = Array.isArray(categories) ? categories : [];
-  const hit = list.find((c) => /by owner/i.test(c.title || ""));
-  return hit || { title: "By owner", id: OWNER_CATEGORY_HINT };
-}
-
 export function parseCidFromUrl(url) {
   const s = String(url || "");
   const m = s.match(/[?&]cid=(\d+)/i);
@@ -43,6 +42,12 @@ export function parseCidFromUrl(url) {
 export function parseDataIdLike(value) {
   const s = String(value || "").trim();
   if (/^0x[0-9a-f]+:0x[0-9a-f]+$/i.test(s)) return s;
+  return null;
+}
+
+export function parsePlaceIdLike(value) {
+  const s = String(value || "").trim();
+  if (/^ChIJ[A-Za-z0-9_-]{10,}$/.test(s)) return s;
   return null;
 }
 
@@ -58,9 +63,14 @@ export function gbpUrlFromSourcesMarkdown(md) {
 }
 
 export function recordFromPhoto(ph, { sourceUrl, caption }) {
+  if (!ph || typeof ph !== "object") return null;
+  if (String(ph.type || "").toLowerCase() === "video") return null;
   const u = ph.image || ph.thumbnail || "";
   if (!keepOwnerPhotoUrl(u)) return null;
-  const tok = mediaTok(u) || mediaTok(ph.thumbnail);
+  const rawPhotoId = ph.photo_id
+    ? String(ph.photo_id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 28)
+    : null;
+  const tok = mediaTok(u) || mediaTok(ph.thumbnail) || rawPhotoId;
   if (!tok) return null;
   return {
     source_platform: "gbp",
@@ -69,7 +79,7 @@ export function recordFromPhoto(ph, { sourceUrl, caption }) {
     source_media_id: `gbp_owner_${tok}`,
     media_url: hiResUrl(u),
     caption: caption || "",
-    photo_category: "by_owner",
+    photo_category: OWNER_CATEGORY,
     is_ugc: false,
     is_tagged_in: false,
     is_review_author: false,

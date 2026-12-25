@@ -3,7 +3,7 @@
  * Fetch Google Business Profile categories for a subject business.
  *
  * Priority:
- *   1. SerpAPI google_maps (place_id, then data_cid, then name/coords search)
+ *   1. Monid Litescrape /google/maps (place_id, then data_cid, then name/coords search)
  *   2. DataForSEO my_business_info/live (name + location)
  *
  * Accepts GBP URLs in common formats:
@@ -13,7 +13,7 @@
  *   - Full /maps/place/... URLs (hex pair, place_id, or business name)
  *
  * Env:
- *   SERPAPI_API_KEY (required for primary path)
+ *   MONID_API_KEY (required for primary path)
  *   DATAFORSEO_USERNAME / DATAFORSEO_PASSWORD (fallback)
  */
 
@@ -21,8 +21,8 @@ import {
   followRedirects,
   extractIdentifiersFromUrl,
 } from './lib/resolve-maps-cid.mjs';
+import { monidRun } from './lib/monid-client.mjs';
 
-const SERPAPI = 'https://serpapi.com';
 const DFS_MBI = 'https://api.dataforseo.com/v3/business_data/google/my_business_info/live';
 
 function parseArgs(argv) {
@@ -64,7 +64,7 @@ Options:
   --cid NUM                  Numeric Maps CID (data_cid)
   --name TEXT                Business name (fallback / disambiguation)
   --location-name TEXT       DataForSEO location_name fallback
-  --location-coordinate TXT  lat,lng,radius_m for DataForSEO / SerpAPI bias
+  --location-coordinate TXT  lat,lng,radius_m for DataForSEO / Litescrape bias
   --dry-run                  Resolve identifiers only; no paid API calls
   --help
 
@@ -75,12 +75,6 @@ Supported URL formats:
   - google.com/maps/place/... (place_id, hex pair, or business name)
 
 Output: JSON to stdout`;
-}
-
-function serpApiKey() {
-  const key = process.env.SERPAPI_API_KEY;
-  if (!key) throw new Error('Missing SERPAPI_API_KEY in environment');
-  return key;
 }
 
 function dfsAuthHeader() {
@@ -127,22 +121,23 @@ async function resolveInput(args) {
   return resolved;
 }
 
-async function serpFetch(params) {
-  const url = new URL(`${SERPAPI}/search.json`);
-  url.searchParams.set('api_key', serpApiKey());
-  url.searchParams.set('engine', 'google_maps');
-  for (const [k, v] of Object.entries(params)) {
-    if (v != null && v !== '') url.searchParams.set(k, String(v));
+async function litescrapeMapsFetch(queryParams) {
+  const run = await monidRun({
+    provider: 'litescrape',
+    endpoint: '/google/maps',
+    queryParams: { hl: 'en', gl: 'us', ...queryParams },
+    maxCost: 0.01,
+    tag: 'gbp-categories',
+  });
+  const json = run.output;
+  if (!json || typeof json !== 'object') {
+    throw new Error('Monid Litescrape returned an empty response');
   }
-  const res = await fetch(url);
-  if (res.status === 429) throw new Error('SerpAPI rate limit (429)');
-  if (!res.ok) throw new Error(`SerpAPI HTTP ${res.status}`);
-  const json = await res.json();
-  if (json.error) throw new Error(`SerpAPI: ${json.error}`);
-  return json;
+  if (json.error) throw new Error(`Litescrape: ${json.error}`);
+  return { json, runId: run.runId, costUsd: run.costUsd };
 }
 
-function normalizeCategoriesFromSerp(place) {
+function normalizeCategoriesFromMaps(place) {
   const labels = Array.isArray(place.type) ? place.type : place.type ? [place.type] : [];
   const ids = Array.isArray(place.type_ids) ? place.type_ids : place.type_ids ? [place.type_ids] : [];
   return {
@@ -163,7 +158,7 @@ function normalizeCategoriesFromDfs(item) {
   };
 }
 
-async function fetchViaSerpApi(resolved) {
+async function fetchViaMonidLitescrape(resolved) {
   const attempts = [];
 
   if (resolved.placeId) {
@@ -173,7 +168,7 @@ async function fetchViaSerpApi(resolved) {
     attempts.push({ label: 'data_cid', params: { data_cid: resolved.cid } });
   }
   if (resolved.name) {
-    const params = { q: resolved.name };
+    const params = { type: 'search', q: resolved.name };
     if (resolved.locationCoordinate) {
       const [lat, lng] = resolved.locationCoordinate.split(',').map(Number);
       if (Number.isFinite(lat) && Number.isFinite(lng)) {
@@ -185,24 +180,27 @@ async function fetchViaSerpApi(resolved) {
 
   for (const attempt of attempts) {
     try {
-      const json = await serpFetch(attempt.params);
-      const place = json.place_results;
+      const { json, runId, costUsd } = await litescrapeMapsFetch(attempt.params);
+      const place = json.place_results || (Array.isArray(json.local_results) ? json.local_results[0] : null);
       if (!place?.title) continue;
       return {
-        source: 'serpapi',
+        source: 'monid-litescrape',
         method: attempt.label,
         business: {
           title: place.title,
           place_id: place.place_id || resolved.placeId || null,
           data_cid: place.data_cid || resolved.cid || null,
+          data_id: place.data_id || null,
           address: place.address || null,
           website: place.website || null,
           phone: place.phone || null,
         },
-        categories: normalizeCategoriesFromSerp(place),
+        categories: normalizeCategoriesFromMaps(place),
         raw: {
-          search_metadata: json.search_metadata,
-          search_parameters: json.search_parameters,
+          monid_run_id: runId,
+          cost_usd: costUsd,
+          search_metadata: json.search_metadata || null,
+          search_parameters: json.search_parameters || null,
         },
       };
     } catch (err) {
@@ -210,7 +208,7 @@ async function fetchViaSerpApi(resolved) {
     }
   }
 
-  throw new Error('SerpAPI could not resolve a place from available identifiers');
+  throw new Error('Monid Litescrape could not resolve a place from available identifiers');
 }
 
 async function fetchViaDataForSeo(resolved) {
@@ -307,9 +305,9 @@ async function main() {
   }
 
   try {
-    output.result = await fetchViaSerpApi(resolved);
-  } catch (serpErr) {
-    output.serpapi_error = serpErr.message;
+    output.result = await fetchViaMonidLitescrape(resolved);
+  } catch (monidErr) {
+    output.monid_error = monidErr.message;
     try {
       output.result = await fetchViaDataForSeo(resolved);
     } catch (dfsErr) {

@@ -1,6 +1,6 @@
 # 03 — content-pipeline-init
 
-**Version 1.3.5. Once per campaign. Photo library and run both wait on it.**
+**Version 1.3.6. Once per campaign. Photo library and run both wait on it.**
 
 ## What it is for
 

@@ -46,10 +46,10 @@ What belongs in `OFF_TOPIC` for almost every local business: sports team sponsor
 
 `{pipeline_dir}/01-resources/image-library/sources.md` lists the GBP, Facebook, and Instagram targets. Missing `sources.md` hard-stops ingest.
 
-**Google Business Profile has a dedicated path.** Run `scripts/gbp-serpapi-owner.mjs` — SerpAPI Maps Photos, category **By owner**. Do not start GBP with a generic Maps image scrape: those return interface chrome, a single thumbnail, or photos taken by customers of something else entirely.
+**Google Business Profile has a dedicated path.** Run `scripts/gbp-owner-photos.mjs` — Monid Litescrape `/google/maps-photo-list`, category **By owner** (`MONID_API_KEY`). Do not start GBP with a generic Maps image scrape: those return interface chrome, a single thumbnail, or photos taken by customers of something else entirely.
 
 ```bash
-node scripts/gbp-serpapi-owner.mjs --campaign-dir "/abs/campaign" --q "Brand Name"
+node scripts/gbp-owner-photos.mjs --campaign-dir "/abs/campaign" --q "Brand Name"
 ```
 
 **Facebook and Instagram** go through a scraper actor — discover, inspect, then run, per `references/scraper-routing.md`.
@@ -132,7 +132,7 @@ If a writer tells you they are blocked because the library is empty, they have m
 |---------|-------|-----|
 | classify hard-stops | Campaign `classify.mjs` missing or `CLASSIFIER_READY = false` | Copy the template, edit KEEP/OFF_TOPIC, flip the flag |
 | classify hard-stops with the file present | No `siteswarm-tag-taxonomy.md` | Init steps 6–7 |
-| GBP returns junk | Generic Maps scrape instead of the By-owner path | Use `gbp-serpapi-owner.mjs` |
+| GBP returns junk | Generic Maps scrape instead of the By-owner path | Use `gbp-owner-photos.mjs` |
 | `.bin` files appear | Non-image payload persisted | Should not happen in 1.8.0; check magic-byte validation |
 | Sponsorship and party photos in review | `OFF_TOPIC` list is too thin | Add them to the campaign classifier |
 | Writers cannot find the matcher | Campaign `scripts/` not seeded | `node scripts/seed-helpers.mjs --campaign-dir "…"` |

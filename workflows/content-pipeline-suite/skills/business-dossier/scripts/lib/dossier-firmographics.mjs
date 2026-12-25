@@ -25,7 +25,7 @@ import { isGooglePlaceId } from './place-id.mjs';
 export { isGoldenImageCampaign };
 
 /** campaign layout ICM intake slot (campaign-relative). */
-export const GOLDEN_IMAGE_DOSSIER_REL = path.join('01-intake', '1.1-docs');
+export const GOLDEN_IMAGE_DOSSIER_REL = path.join('outputs', 'business-dossier');
 
 /** campaign layout ICM on-page crawl / audit output slot (campaign-relative). */
 export const GOLDEN_IMAGE_CRAWL_REL = GOLDEN_IMAGE_AUDIT_REL;
@@ -42,7 +42,7 @@ function listDossierMdInDir(dir) {
 }
 
 export const NEEDS_GOLDENIZE_MESSAGE =
-  'Campaign folder is not goldenized (campaign layout tree incomplete). Dossier still writes to 01-intake/1.1-docs/. Goldenize this campaign folder so the rest of the tree exists.';
+  'Campaign folder is not goldenized (campaign layout tree incomplete). Dossier still writes to outputs/business-dossier/. Goldenize this campaign folder so the rest of the tree exists.';
 
 /**
  * Full campaign layout tree — not merely `01-intake/` created as a dossier write side-effect.
@@ -69,7 +69,7 @@ export function dossierGoldenizeStatus(projectDir) {
 
 /**
  * Resolve dossier output directory for a campaign folder.
- * Always `{campaign_dir}/01-intake/1.1-docs/` (creates the slot when `create` is true).
+ * Always `{campaign_dir}/outputs/business-dossier/` (creates the slot when `create` is true).
  *
  * @param {string} projectDir campaign folder (--project-dir)
  * @param {{ create?: boolean }} [opts]
@@ -591,7 +591,7 @@ function upsertLabeledField(markdown, aliases, value, afterAliases) {
 
 /**
  * Write geocoded lat/long into [II] after **Address:**.
- * CLI / Nominatim / Maps URL / SerpAPI result is the source of truth.
+ * CLI / Nominatim / Maps URL / Monid Litescrape GBP result is the source of truth.
  *
  * @param {string} markdown
  * @param {{ ok?: boolean, latitude?: unknown, longitude?: unknown, source?: string, display_name?: string }} geo

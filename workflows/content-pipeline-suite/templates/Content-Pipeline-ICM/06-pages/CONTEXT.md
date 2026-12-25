@@ -33,7 +33,7 @@ Router for campaign service-page setup and one-page produce. Blog folders under 
 - Do not write `03-write/`, `04-publish/`, or `05-archives/`.
 - Copy stages honor the suite copywriting-model rules (Anthropic prohibited). Owners: `content-pipeline-run/references/{copywriting-model,gate-modes,voice-dna}.md`.
 - Before each page brief: stop and ask for Algorithm Trigger Words from that page’s Matrix, or authorization to use the default high-impact list (`Count >= 40`). Use selected terms in headings/subheadings and sprinkle them through body copy when they fit. See `content-pipeline-pages/references/matrix-terms.md`.
-- FAQs are optional. Ask first. If yes, DataForSEO PAA (`dataforseo-paa-queries`) before SerpAPI or Monid. See `content-pipeline-pages/references/faqs.md`.
+- FAQs are optional. Ask first. If yes, DataForSEO PAA (`dataforseo-paa-queries`) before Monid (Cloro). See `content-pipeline-pages/references/faqs.md`.
 - Visitor-facing copy reads at a 7th–8th grade level. See `content-pipeline-pages/references/reading-level.md`.
 - SEO title is `[Service Name] | [Company Name]` (no location). H1 restates (does not repeat) that service as a close variant. Service area allowed. Word it like a Google Ads headline. See `content-pipeline-pages/references/title-h1.md`.
 - Polish emits top-of-page (main) and bottom-of-page (FAQs), each in Markdown and `<article>` HTML. See `content-pipeline-pages/references/polish-output.md`. Do not push SiteSwarm unless asked.
